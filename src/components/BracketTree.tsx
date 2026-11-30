@@ -24,6 +24,7 @@ interface BracketTreeProps {
   data: TournamentData;
   resolved: ResolvedTournament;
   isAdmin: boolean;
+  isDark: boolean;
   selectedSlotId: string | null;
   pickedTeamId: string | null;
   onSelectSlot: (slotId: string) => void;
@@ -66,6 +67,7 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
   data,
   resolved,
   isAdmin,
+  isDark,
   selectedSlotId,
   pickedTeamId,
   onSelectSlot,
@@ -85,7 +87,6 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
     dots: [],
   });
 
-  // Refs for pixel-accurate desktop SVG connector alignment
   const desktopGridRef = useRef<HTMLDivElement | null>(null);
   const blockCardRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const sf1Ref = useRef<HTMLDivElement | null>(null);
@@ -129,7 +130,6 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
     const paths: { d: string; accent?: boolean }[] = [];
     const dots: { x: number; y: number; accent?: boolean }[] = [];
 
-    // 1. 三隊循環 cards -> SF1 & SF2
     if (blockBoxes.length > 0 && sf1Box && sf2Box) {
       const startX = blockBoxes[0].right;
       const endX = sf1Box.left;
@@ -150,7 +150,6 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
       dots.push({ x: endX, y: sf2Box.midY });
     }
 
-    // 2. SF1 & SF2 -> Final
     if (sf1Box && sf2Box && finalBox) {
       const startX = sf1Box.right;
       const endX = finalBox.left;
@@ -167,7 +166,6 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
       dots.push({ x: endX, y: finalBox.midY });
     }
 
-    // 3. Final -> Podium
     if (finalBox && podiumBox) {
       const startX = finalBox.right;
       const endX = podiumBox.left;
@@ -279,28 +277,28 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
         }}
         className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 min-h-[44px] transition cursor-pointer ${
           isDragOver
-            ? 'border-emerald-400 bg-emerald-500/20 ring-2 ring-emerald-400/40'
+            ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/20 ring-2 ring-emerald-400/40'
             : canClickAssign
-              ? 'border-dashed border-emerald-400/70 bg-emerald-500/10 hover:bg-emerald-500/20'
+              ? 'border-dashed border-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/10 hover:bg-emerald-100/70 dark:hover:bg-emerald-500/20'
               : team
-                ? 'border-white/10 bg-[#0B0F17] hover:border-white/25'
-                : 'border-dashed border-white/20 bg-[#0B0F17]/60 hover:border-white/35'
+                ? 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0F17] hover:border-slate-400 dark:hover:border-white/25'
+                : 'border-dashed border-slate-300 dark:border-white/20 bg-slate-50 dark:bg-[#0B0F17]/60 hover:border-slate-400 dark:hover:border-white/35'
         }`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          {team && <GripVertical className="h-4 w-4 shrink-0 text-slate-500 cursor-grab" />}
+          {team && <GripVertical className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500 cursor-grab" />}
           <span
             className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-extrabold ${
               division === 'O'
-                ? 'bg-sky-500/15 text-sky-300'
-                : 'bg-emerald-500/15 text-emerald-300'
+                ? 'bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300'
+                : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
             }`}
           >
             {slot.id}
           </span>
           <span
             className={`truncate text-[15px] font-semibold ${
-              team ? 'text-white' : 'text-slate-500 italic'
+              team ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500 italic'
             }`}
           >
             {team ? team.name : '拖曳或點擊填入'}
@@ -315,7 +313,7 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
               e.stopPropagation();
               onClearSlot(slot.id);
             }}
-            className="rounded-lg p-1 text-slate-500 hover:bg-rose-500/15 hover:text-rose-300"
+            className="rounded-lg p-1 text-slate-400 dark:text-slate-500 hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-300"
           >
             <X className="h-4 w-4" />
           </button>
@@ -340,10 +338,10 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
         onClick={() => onOpenScoreModal(m.id)}
         className={`flex items-center justify-between gap-3 px-4 py-3 transition cursor-pointer ${
           highlighted
-            ? 'bg-sky-500/15'
+            ? 'bg-sky-50 dark:bg-sky-500/15'
             : dimmed
               ? 'opacity-45 hover:opacity-80'
-              : 'hover:bg-white/[0.04]'
+              : 'hover:bg-slate-50 dark:hover:bg-white/[0.04]'
         }`}
       >
         <div className="min-w-0 flex-1">
@@ -351,22 +349,26 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
             <span
               className={
                 rm.winner === 'A'
-                  ? 'text-emerald-300 font-extrabold'
-                  : 'text-slate-100 font-semibold'
+                  ? 'text-emerald-700 dark:text-emerald-300 font-extrabold'
+                  : 'text-slate-900 dark:text-slate-100 font-semibold'
               }
             >
-              <span className="text-xs font-bold text-slate-400 mr-1">{rm.sideA.ref.slotId}</span>
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1">
+                {rm.sideA.ref.slotId}
+              </span>
               {nameA ?? ''}
             </span>
-            <span className="text-xs font-bold text-slate-500">vs</span>
+            <span className="text-xs font-bold text-slate-400 dark:text-slate-500">vs</span>
             <span
               className={
                 rm.winner === 'B'
-                  ? 'text-emerald-300 font-extrabold'
-                  : 'text-slate-100 font-semibold'
+                  ? 'text-emerald-700 dark:text-emerald-300 font-extrabold'
+                  : 'text-slate-900 dark:text-slate-100 font-semibold'
               }
             >
-              <span className="text-xs font-bold text-slate-400 mr-1">{rm.sideB.ref.slotId}</span>
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1">
+                {rm.sideB.ref.slotId}
+              </span>
               {nameB ?? ''}
             </span>
           </div>
@@ -374,28 +376,25 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
 
         <div className="shrink-0">
           {hasScore ? (
-            <span className="inline-block rounded-xl bg-[#0B0F17] border border-white/15 px-3 py-1 font-mono text-base font-black text-white">
+            <span className="inline-block rounded-xl bg-slate-100 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/15 px-3 py-1 font-mono text-base font-black text-slate-900 dark:text-white">
               {m.scores
                 .filter((s) => typeof s.a === 'number' && typeof s.b === 'number')
                 .map((s) => `${s.a}:${s.b}`)
                 .join(' / ')}
             </span>
           ) : isAdmin ? (
-            <span className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-[#0B0F17] px-2.5 py-1 text-xs font-bold text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0B0F17] px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
               <Edit3 className="h-3.5 w-3.5" />
               計分
             </span>
           ) : (
-            <span className="font-mono text-sm text-slate-600">—</span>
+            <span className="font-mono text-sm text-slate-300 dark:text-slate-600">—</span>
           )}
         </div>
       </div>
     );
   };
 
-  /**
-   * Crystal-clear Group Standings with glowing green qualifying ranks ("亮綠燈") & neutral rule tags.
-   */
   const renderClearStandings = (pool: PoolStandingsResult, qualifyCount: number) => {
     const visibleRows = pool.rows.filter(
       (r) => r.played > 0 || r.teamId !== null || pool.poolId !== 'S_ALL'
@@ -403,11 +402,13 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
     const rowsToShow = visibleRows.length > 0 ? visibleRows : pool.rows.slice(0, 6);
 
     return (
-      <div className="rounded-2xl border border-white/10 bg-[#131A26] overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-white/10 bg-white/[0.02]">
+      <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131A26] overflow-hidden shadow-sm dark:shadow-none">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]">
           <div>
-            <div className="text-base font-extrabold text-white">{pool.title}</div>
-            <div className="text-xs text-slate-400 mt-0.5">
+            <div className="text-base font-extrabold text-slate-900 dark:text-white">
+              {pool.title}
+            </div>
+            <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               已完賽 {pool.completedMatches} / {pool.totalMatches} 場・取前 {qualifyCount}{' '}
               名晉級四強
             </div>
@@ -417,7 +418,7 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
             <button
               type="button"
               onClick={() => onOpenPlayoffModal(pool.pendingPlayoffs[0])}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500 px-3 py-2 text-xs font-extrabold text-white hover:bg-rose-400 animate-pulse"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 dark:bg-rose-500 px-3 py-2 text-xs font-extrabold text-white hover:bg-rose-700 dark:hover:bg-rose-400 animate-pulse"
             >
               <AlertTriangle className="h-4 w-4" />
               登錄 5 分制加賽
@@ -425,7 +426,7 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
           )}
         </div>
 
-        <div className="grid grid-cols-[40px_1fr_54px_46px_54px] items-center gap-1 px-3.5 py-2 border-b border-white/10 bg-[#0B0F17]/60 text-xs font-bold text-slate-400">
+        <div className="grid grid-cols-[40px_1fr_54px_46px_54px] items-center gap-1 px-3.5 py-2 border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0B0F17]/60 text-xs font-bold text-slate-500 dark:text-slate-400">
           <span className="text-center">名次</span>
           <span>組別 / 選手</span>
           <span className="text-center">勝-負</span>
@@ -447,12 +448,12 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
               <React.Fragment key={row.slotId}>
                 <div
                   onClick={() => onSelectSlot(row.slotId)}
-                  className={`px-3.5 py-3 border-b border-white/[0.06] last:border-b-0 cursor-pointer transition ${
+                  className={`px-3.5 py-3 border-b border-slate-100 dark:border-white/[0.06] last:border-b-0 cursor-pointer transition ${
                     isSel
-                      ? 'bg-sky-500/15'
+                      ? 'bg-sky-50 dark:bg-sky-500/15'
                       : qualifies
-                        ? 'bg-white/[0.03] hover:bg-white/[0.06]'
-                        : 'hover:bg-white/[0.03]'
+                        ? 'bg-slate-50/60 dark:bg-white/[0.03] hover:bg-slate-100/70 dark:hover:bg-white/[0.06]'
+                        : 'hover:bg-slate-50 dark:hover:bg-white/[0.03]'
                   }`}
                 >
                   <div className="grid grid-cols-[40px_1fr_54px_46px_54px] items-center gap-1">
@@ -460,8 +461,8 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                       <span
                         className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-black ${
                           qualifies
-                            ? 'bg-emerald-500 text-slate-950 shadow-[0_0_10px_rgba(16,185,129,0.65)] ring-2 ring-emerald-400/40'
-                            : 'bg-white/10 text-slate-400'
+                            ? 'bg-emerald-500 text-white dark:text-slate-950 shadow-[0_0_10px_rgba(16,185,129,0.55)] ring-2 ring-emerald-400/40'
+                            : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400'
                         }`}
                       >
                         {row.rank}
@@ -470,32 +471,32 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
 
                     <div className="min-w-0 pr-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-extrabold text-slate-400 shrink-0">
+                        <span className="text-xs font-extrabold text-slate-500 dark:text-slate-400 shrink-0">
                           {row.slotId}
                         </span>
                         {displayTeamName && (
-                          <span className="truncate text-[15px] font-bold text-white">
+                          <span className="truncate text-[15px] font-bold text-slate-900 dark:text-white">
                             {displayTeamName}
                           </span>
                         )}
                       </div>
                     </div>
 
-                    <div className="text-center font-mono text-sm font-semibold text-slate-300">
+                    <div className="text-center font-mono text-sm font-semibold text-slate-700 dark:text-slate-300">
                       {row.wins}-{row.losses}
                     </div>
 
-                    <div className="text-center font-mono text-base font-black text-white">
+                    <div className="text-center font-mono text-base font-black text-slate-900 dark:text-white">
                       {row.points}
                     </div>
 
                     <div
                       className={`text-center font-mono text-sm font-bold ${
                         row.pointDiff > 0
-                          ? 'text-emerald-400'
+                          ? 'text-emerald-700 dark:text-emerald-400'
                           : row.pointDiff < 0
-                            ? 'text-rose-400'
-                            : 'text-slate-400'
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : 'text-slate-500 dark:text-slate-400'
                       }`}
                     >
                       {row.pointDiff > 0 ? `+${row.pointDiff}` : row.pointDiff}
@@ -524,12 +525,12 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                         />
                       )}
                       {targetTag && (
-                        <span className="rounded-md bg-white/[0.06] border border-white/15 px-2 py-0.5 text-xs font-semibold text-slate-300">
+                        <span className="rounded-md bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 px-2 py-0.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
                           晉級 {targetTag}
                         </span>
                       )}
                       {row.setDiff !== 0 && (
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
                           局差 {row.setDiff > 0 ? `+${row.setDiff}` : row.setDiff}
                         </span>
                       )}
@@ -538,8 +539,8 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                 </div>
 
                 {showCutoffAfter && (
-                  <div className="flex items-center gap-2 px-3.5 py-1.5 bg-white/[0.03] border-y border-dashed border-white/20">
-                    <span className="text-xs font-semibold text-slate-400">
+                  <div className="flex items-center gap-2 px-3.5 py-1.5 bg-slate-100/80 dark:bg-white/[0.03] border-y border-dashed border-slate-300 dark:border-white/20">
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                       ▲ 以上前 {qualifyCount} 名晉級四強
                     </span>
                   </div>
@@ -563,8 +564,8 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
 
     const cardFrame =
       accent === 'final'
-        ? 'border-amber-400/35 bg-[#131A26]'
-        : 'border-white/10 bg-[#131A26]';
+        ? 'border-amber-300 dark:border-amber-400/35 bg-white dark:bg-[#131A26]'
+        : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#131A26]';
 
     const renderSide = (side: ResolvedMatch['sideA'], isWinner: boolean, setsWon: number) => {
       const showRuleBadge = side.ruleCode !== 'PENDING';
@@ -584,19 +585,21 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
           }}
           className={`rounded-xl border px-3.5 py-3 transition ${
             isWinner
-              ? 'border-emerald-400/40 bg-emerald-500/10'
+              ? 'border-emerald-300 dark:border-emerald-400/40 bg-emerald-50/70 dark:bg-emerald-500/10'
               : selectedSlotId && side.slotId === selectedSlotId
-                ? 'border-sky-400/50 bg-sky-500/15'
-                : 'border-white/10 bg-[#0B0F17]'
+                ? 'border-sky-400 bg-sky-50 dark:bg-sky-500/15'
+                : 'border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#0B0F17]'
           }`}
         >
           <div className="flex items-center justify-between gap-2.5">
             <div className="min-w-0">
               {side.isResolved && (
                 <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-xs font-bold text-slate-400">{side.ref.label}</span>
+                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                    {side.ref.label}
+                  </span>
                   {isWinner && (
-                    <span className="rounded bg-emerald-500 px-1.5 py-0.2 text-[11px] font-black text-slate-950">
+                    <span className="rounded bg-emerald-600 dark:bg-emerald-500 px-1.5 py-0.2 text-[11px] font-black text-white dark:text-slate-950">
                       勝出
                     </span>
                   )}
@@ -604,7 +607,9 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
               )}
               <div
                 className={`text-base font-extrabold break-words ${
-                  side.isResolved ? 'text-white' : 'text-slate-300 font-bold'
+                  side.isResolved
+                    ? 'text-slate-900 dark:text-white'
+                    : 'text-slate-700 dark:text-slate-300 font-bold'
                 }`}
               >
                 {primaryText}
@@ -614,8 +619,8 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
             <div
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-mono text-xl font-black ${
                 isWinner
-                  ? 'bg-emerald-500 text-slate-950'
-                  : 'bg-[#1A2332] text-slate-200 border border-white/10'
+                  ? 'bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950'
+                  : 'bg-white dark:bg-[#1A2332] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-white/10'
               }`}
             >
               {rm.isComplete || setsWon > 0 ? setsWon : '-'}
@@ -657,20 +662,22 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
       <div
         ref={cardRef}
         onClick={() => onOpenScoreModal(m.id)}
-        className={`rounded-2xl border p-4 transition cursor-pointer ${cardFrame} ${
+        className={`rounded-2xl border p-4 transition cursor-pointer shadow-sm dark:shadow-none ${cardFrame} ${
           highlighted
             ? 'ring-2 ring-sky-400'
             : dimmed
               ? 'opacity-45'
-              : 'hover:border-white/25'
+              : 'hover:border-slate-300 dark:hover:border-white/25'
         }`}
       >
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-1.5 min-w-0">
-            {accent === 'final' && <Trophy className="h-4 w-4 text-amber-400 shrink-0" />}
-            <span className="text-[15px] font-extrabold text-white truncate">{shortTitle}</span>
+            {accent === 'final' && <Trophy className="h-4 w-4 text-amber-500 dark:text-amber-400 shrink-0" />}
+            <span className="text-[15px] font-extrabold text-slate-900 dark:text-white truncate">
+              {shortTitle}
+            </span>
           </div>
-          <span className="shrink-0 font-mono text-xs text-slate-400 whitespace-nowrap">
+          <span className="shrink-0 font-mono text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
             場地 {m.court} · {formatTimeRange(data.startTime, m.startOffsetMin, m.durationMin)}
           </span>
         </div>
@@ -691,13 +698,13 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                 key={gIdx}
                 className={`rounded-xl border px-2 py-2 text-center text-xs ${
                   skipped
-                    ? 'border-dashed border-white/10 bg-[#0B0F17]/50 text-slate-500'
+                    ? 'border-dashed border-slate-200 dark:border-white/10 bg-slate-50/60 dark:bg-[#0B0F17]/50 text-slate-400 dark:text-slate-500'
                     : hasVal
-                      ? 'border-white/15 bg-[#1A2332] text-white'
-                      : 'border-white/10 bg-[#0B0F17] text-slate-400'
+                      ? 'border-slate-300 dark:border-white/15 bg-slate-900 dark:bg-[#1A2332] text-white'
+                      : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0B0F17] text-slate-500 dark:text-slate-400'
                 }`}
               >
-                <div className="text-[11px] text-slate-400">G{gIdx + 1}</div>
+                <div className="text-[11px] opacity-80">G{gIdx + 1}</div>
                 <div className="mt-0.5 font-mono text-sm font-extrabold">
                   {skipped ? '無須進行' : hasVal ? `${set.a}-${set.b}` : '—'}
                 </div>
@@ -725,10 +732,10 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
   const renderGroupStage = (attachDesktopRefs: boolean) => (
     <div className="space-y-4">
       <div className="flex items-center justify-between h-6">
-        <h3 className="text-sm font-extrabold tracking-wider text-slate-400 uppercase">
+        <h3 className="text-sm font-extrabold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
           STEP 1 · 小組積分賽
         </h3>
-        {isAdmin && <span className="text-xs text-slate-500">點擊場次輸入比分</span>}
+        {isAdmin && <span className="text-xs text-slate-400 dark:text-slate-500">點擊場次輸入比分</span>}
       </div>
 
       {blockLabels.map((blockLabel) => {
@@ -747,13 +754,13 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                   }
                 : undefined
             }
-            className="rounded-2xl border border-white/10 bg-[#131A26] overflow-hidden"
+            className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131A26] overflow-hidden shadow-sm dark:shadow-none"
           >
-            <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-white/10 bg-white/[0.02]">
-              <span className="text-base font-extrabold text-white">
+            <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]">
+              <span className="text-base font-extrabold text-slate-900 dark:text-white">
                 {blockLabel} 三隊循環（3 局）
               </span>
-              <span className="text-xs font-mono text-slate-400 whitespace-nowrap">
+              <span className="text-xs font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">
                 {blockMatches[0]
                   ? `場地 ${blockMatches[0].match.court} · ${formatTimeRange(
                       data.startTime,
@@ -765,22 +772,21 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
             </div>
 
             {isAdmin && (
-              <div className="p-3 border-b border-white/10 bg-white/[0.015] space-y-2">
-                <div className="text-xs font-bold text-emerald-400">
+              <div className="p-3 border-b border-slate-200 dark:border-white/10 bg-slate-50/40 dark:bg-white/[0.015] space-y-2">
+                <div className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
                   抽籤槽位（拖曳或點選名單填入）
                 </div>
                 <div className="space-y-1.5">{blockSlots.map(renderAdminSlotDropzone)}</div>
               </div>
             )}
 
-            <div className="divide-y divide-white/[0.07]">
+            <div className="divide-y divide-slate-100 dark:divide-white/[0.07]">
               {blockMatches.map(renderGroupMatchRow)}
             </div>
           </div>
         );
       })}
 
-      {/* Group Standings: O1 directly above O2; or unified S_ALL */}
       {division === 'O' ? (
         <div className="space-y-3 pt-1">
           {renderClearStandings(resolved.standingsByPool['O1'], 2)}
@@ -794,23 +800,28 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
 
   const renderPodiumCards = (attachRef?: React.RefObject<HTMLDivElement>) => (
     <div ref={attachRef} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-3">
-      <div className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 text-center">
-        <Trophy className="mx-auto h-7 w-7 text-amber-400 mb-1.5" />
-        <div className="text-xs font-bold text-amber-300">{division}組 冠軍</div>
-        <div className="mt-1 text-base font-black text-white">
+      <div className="rounded-2xl border border-amber-300 dark:border-amber-400/40 bg-amber-50/70 dark:bg-amber-500/10 p-4 text-center shadow-sm dark:shadow-none">
+        <Trophy className="mx-auto h-7 w-7 text-amber-500 dark:text-amber-400 mb-1.5" />
+        <div className="text-xs font-bold text-amber-800 dark:text-amber-300">{division}組 冠軍</div>
+        <div className="mt-1 text-base font-black text-slate-900 dark:text-white">
           {champion ? champion.displayName : '—'}
         </div>
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-[#131A26] p-4 text-center">
+      <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131A26] p-4 text-center shadow-sm dark:shadow-none">
         <Award className="mx-auto h-6 w-6 text-slate-400 mb-1.5" />
-        <div className="text-xs font-bold text-slate-400">{division}組 亞軍</div>
-        <div className="mt-1 text-[15px] font-bold text-slate-100">
+        <div className="text-xs font-bold text-slate-500 dark:text-slate-400">{division}組 亞軍</div>
+        <div className="mt-1 text-[15px] font-bold text-slate-800 dark:text-slate-100">
           {runnerUp ? runnerUp.displayName : '—'}
         </div>
       </div>
     </div>
   );
+
+  const lineStroke = isDark ? 'rgba(255,255,255,0.2)' : 'rgba(148,163,184,0.75)';
+  const accentStroke = isDark ? 'rgba(251,191,36,0.45)' : 'rgba(245,158,11,0.7)';
+  const dotFill = isDark ? 'rgba(148,163,184,0.65)' : 'rgba(100,116,139,0.75)';
+  const accentDotFill = isDark ? 'rgba(251,191,36,0.75)' : 'rgba(217,119,6,0.85)';
 
   return (
     <section className="space-y-4">
@@ -819,13 +830,13 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
           <span
             className={`rounded-xl px-3 py-1 text-sm font-black ${
               division === 'O'
-                ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30'
-                : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
+                ? 'bg-sky-100 text-sky-800 border border-sky-200 dark:bg-sky-500/20 dark:text-sky-300 dark:border-sky-400/30'
+                : 'bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-400/30'
             }`}
           >
             {division} 組
           </span>
-          <h2 className="text-base sm:text-lg font-extrabold text-white">
+          <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
             {division === 'O'
               ? 'O1 / O2 小組循環 → 四強 → 冠軍賽'
               : 'S1 / S2 / S3 綜合積分 → 前四強 → 冠軍賽'}
@@ -833,7 +844,7 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
         </div>
 
         {/* Mobile Stage Filter */}
-        <div className="xl:hidden grid grid-cols-3 rounded-xl bg-[#131A26] p-1 border border-white/10">
+        <div className="xl:hidden grid grid-cols-3 rounded-xl bg-white dark:bg-[#131A26] p-1 border border-slate-200 dark:border-white/10">
           {(
             [
               { id: 'all', label: '全部賽程' },
@@ -847,8 +858,8 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
               onClick={() => setMobileStage(item.id)}
               className={`rounded-lg px-3 py-2 text-sm font-bold transition ${
                 mobileStage === item.id
-                  ? 'bg-white/12 text-white'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-slate-900 dark:bg-white/12 text-white'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               {item.label}
@@ -862,20 +873,20 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
         {(mobileStage === 'all' || mobileStage === 'group') && renderGroupStage(false)}
 
         {mobileStage === 'all' && (
-          <div className="flex items-center gap-3 text-slate-500">
-            <div className="h-px flex-1 bg-white/10" />
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400">
-              <ArrowDown className="h-4 w-4 text-emerald-400" />
+          <div className="flex items-center gap-3 text-slate-400 dark:text-slate-500">
+            <div className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400">
+              <ArrowDown className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               晉級淘汰賽
             </span>
-            <div className="h-px flex-1 bg-white/10" />
+            <div className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
           </div>
         )}
 
         {(mobileStage === 'all' || mobileStage === 'knockout') && (
           <div className="space-y-6">
             <div className="space-y-4">
-              <h3 className="text-sm font-extrabold tracking-wider text-slate-400 uppercase">
+              <h3 className="text-sm font-extrabold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
                 STEP 2 · 四強賽 BO3（15分）
               </h3>
               {renderKnockoutCard(sf1, 'semi')}
@@ -883,14 +894,14 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
             </div>
 
             <div className="space-y-4">
-              <h3 className="text-sm font-extrabold tracking-wider text-slate-400 uppercase">
+              <h3 className="text-sm font-extrabold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
                 STEP 3 · 冠亞軍賽（21分）
               </h3>
               {renderKnockoutCard(finalMatch, 'final')}
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-sm font-extrabold tracking-wider text-slate-400 uppercase">
+              <h3 className="text-sm font-extrabold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
                 最終名次
               </h3>
               {renderPodiumCards()}
@@ -899,13 +910,12 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
         )}
       </div>
 
-      {/* DESKTOP HORIZONTAL TREE (xl+) WITH PIXEL-ACCURATE MEASURED CONNECTORS */}
+      {/* DESKTOP HORIZONTAL TREE (xl+) */}
       <div className="hidden xl:block bracket-scroll overflow-x-auto pb-2">
         <div
           ref={desktopGridRef}
           className="relative w-full min-w-[1060px] grid grid-cols-[minmax(320px,1.25fr)_minmax(240px,1fr)_minmax(240px,1fr)_minmax(175px,0.7fr)] gap-x-7 items-start"
         >
-          {/* Dynamic SVG Connector Overlay aligned directly to 三隊循環 -> 四強 -> 冠軍 -> 名次 */}
           {connectors.width > 0 && (
             <svg
               className="pointer-events-none absolute inset-0 z-0"
@@ -918,7 +928,7 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                   key={i}
                   d={p.d}
                   fill="none"
-                  stroke={p.accent ? 'rgba(251,191,36,0.4)' : 'rgba(255,255,255,0.2)'}
+                  stroke={p.accent ? accentStroke : lineStroke}
                   strokeWidth={p.accent ? 2.5 : 2}
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -930,18 +940,16 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                   cx={pt.x}
                   cy={pt.y}
                   r={3}
-                  fill={pt.accent ? 'rgba(251,191,36,0.75)' : 'rgba(148,163,184,0.65)'}
+                  fill={pt.accent ? accentDotFill : dotFill}
                 />
               ))}
             </svg>
           )}
 
-          {/* Column 1: 三隊循環 cards + Standings below */}
           <div className="relative z-10">{renderGroupStage(true)}</div>
 
-          {/* Column 2: Semifinals aligned opposite the 三隊循環 cards */}
           <div className="relative z-10 space-y-4">
-            <h3 className="text-sm font-extrabold tracking-wider text-slate-400 uppercase h-6 flex items-center">
+            <h3 className="text-sm font-extrabold tracking-wider text-slate-500 dark:text-slate-400 uppercase h-6 flex items-center">
               STEP 2 · 四強賽 BO3（15分）
             </h3>
             <div className="space-y-6">
@@ -950,17 +958,15 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
             </div>
           </div>
 
-          {/* Column 3: Final vertically centered between SF1 & SF2 */}
           <div className="relative z-10 space-y-4">
-            <h3 className="text-sm font-extrabold tracking-wider text-slate-400 uppercase h-6 flex items-center">
+            <h3 className="text-sm font-extrabold tracking-wider text-slate-500 dark:text-slate-400 uppercase h-6 flex items-center">
               STEP 3 · 冠亞軍賽（21分）
             </h3>
             <div className="pt-[124px]">{renderKnockoutCard(finalMatch, 'final', finalRef)}</div>
           </div>
 
-          {/* Column 4: Podium aligned directly with Final */}
           <div className="relative z-10 space-y-4">
-            <h3 className="text-sm font-extrabold tracking-wider text-slate-400 uppercase h-6 flex items-center">
+            <h3 className="text-sm font-extrabold tracking-wider text-slate-500 dark:text-slate-400 uppercase h-6 flex items-center">
               最終名次
             </h3>
             <div className="pt-[134px]">{renderPodiumCards(podiumRef)}</div>

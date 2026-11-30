@@ -19,10 +19,13 @@ import { TeamLookupBar } from './components/TeamLookupBar';
 import { BracketTree } from './components/BracketTree';
 import { StandingsView } from './components/StandingsView';
 import { TimetableView } from './components/TimetableView';
+import { RosterView } from './components/RosterView';
 import { TeamScheduleDrawer } from './components/TeamScheduleDrawer';
 import { ScoreModal } from './components/ScoreModal';
 import { PlayoffModal } from './components/PlayoffModal';
 import { AdminPanel } from './components/AdminPanel';
+
+const THEME_STORAGE_KEY = 'oscar_badminton_2026_theme_v1';
 
 function buildDemoScenario(): TournamentData {
   const demo = createDefaultTournament();
@@ -65,24 +68,20 @@ function buildDemoScenario(): TournamentData {
     if (m) m.scores = scores;
   };
 
-  // O1: 3-way tie broken by Rule 2-2 (Point Difference)
   setScore('O1-M1', [{ a: 21, b: 10 }]);
   setScore('O1-M2', [{ a: 21, b: 18 }]);
   setScore('O1-M3', [{ a: 21, b: 19 }]);
 
-  // O2: Clean points order
   setScore('O2-M1', [{ a: 21, b: 14 }]);
   setScore('O2-M2', [{ a: 21, b: 12 }]);
   setScore('O2-M3', [{ a: 15, b: 21 }]);
 
-  // O-SF1: BO3 15pt (2-0 sweep)
   setScore('O-SF1', [
     { a: 15, b: 11 },
     { a: 15, b: 9 },
     { a: null, b: null },
   ]);
 
-  // S1, S2, S3 sample scores
   setScore('S1-M1', [{ a: 21, b: 16 }]);
   setScore('S1-M2', [{ a: 21, b: 15 }]);
   setScore('S1-M3', [{ a: 17, b: 21 }]);
@@ -97,6 +96,21 @@ function buildDemoScenario(): TournamentData {
 }
 
 export function App() {
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    return saved ? saved === 'dark' : true;
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+    } catch {
+      // ignore
+    }
+  }, [isDark]);
+
   const [isAdmin, setIsAdmin] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return new URLSearchParams(window.location.search).get('admin') === '1';
@@ -246,7 +260,7 @@ export function App() {
   const activeScoreMatch = activeScoreMatchId ? resolved.matchesById[activeScoreMatchId] ?? null : null;
 
   return (
-    <div className="min-h-screen bg-[#0B0F17] text-slate-100 pb-16">
+    <div className="min-h-screen bg-slate-100 text-slate-900 dark:bg-[#0B0F17] dark:text-slate-100 pb-16 transition-colors">
       <Header
         data={data}
         view={view}
@@ -259,6 +273,8 @@ export function App() {
           setPickedTeamId(null);
         }}
         hasUnsavedDraft={hasUnsavedDraft}
+        isDark={isDark}
+        onToggleTheme={() => setIsDark((v) => !v)}
       />
 
       <main className="mx-auto max-w-[1380px] px-4 py-5 sm:px-6 space-y-5">
@@ -295,6 +311,7 @@ export function App() {
             data={data}
             resolved={resolved}
             isAdmin={isAdmin}
+            isDark={isDark}
             selectedSlotId={selectedSlotId}
             pickedTeamId={pickedTeamId}
             onSelectSlot={(sid) => setSelectedSlotId(sid)}
@@ -325,6 +342,15 @@ export function App() {
             selectedSlotId={selectedSlotId}
             isAdmin={isAdmin}
             onOpenScoreModal={setActiveScoreMatchId}
+          />
+        )}
+
+        {view === 'roster' && (
+          <RosterView
+            data={data}
+            division={division}
+            selectedSlotId={selectedSlotId}
+            onSelectSlot={(sid) => setSelectedSlotId(sid)}
           />
         )}
       </main>
