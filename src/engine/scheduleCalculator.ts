@@ -58,7 +58,7 @@ export function buildScheduleForSlot(
   const ownPoolId = slot.blockLabel; // 'O1' | 'O2' | 'S1' | 'S2' | 'S3'
   const ownPool = resolved.standingsByPool[ownPoolId];
   const wildcardPool = resolved.standingsByPool['S_WILDCARD'];
-  const seedsPool = resolved.standingsByPool['S_SEEDS'];
+  const pairingPool = resolved.standingsByPool['S_PAIRING'];
 
   for (const rm of resolved.resolvedMatches) {
     const m = rm.match;
@@ -100,13 +100,15 @@ export function buildScheduleForSlot(
           return !ownPool || !ownPool.isComplete || ownPool.pendingPlayoffs.length > 0;
         }
         if (
-          (side.ref.poolId === 'S_WILDCARD' || side.ref.poolId === 'S_SEEDS') &&
+          (side.ref.poolId === 'S_WILDCARD' ||
+            side.ref.poolId === 'S_SEEDS' ||
+            side.ref.poolId === 'S_PAIRING') &&
           slot.division === 'S'
         ) {
           return (
-            !seedsPool ||
-            !seedsPool.isComplete ||
-            seedsPool.pendingPlayoffs.length > 0 ||
+            !pairingPool ||
+            !pairingPool.isComplete ||
+            pairingPool.pendingPlayoffs.length > 0 ||
             !wildcardPool ||
             !wildcardPool.isComplete
           );

@@ -371,8 +371,8 @@ export const DEFAULT_MATCHES: MatchDefinition[] = [
     durationMin: 20,
     targetPoints: 15,
     bestOf: 3,
-    sideA: { type: 'standing', poolId: 'S_SEEDS', rank: 1, label: '晉級四組積分第 1' },
-    sideB: { type: 'standing', poolId: 'S_SEEDS', rank: 4, label: '晉級四組積分第 4' },
+    sideA: { type: 'standing', poolId: 'S_PAIRING', rank: 1, label: '雙晉級組第 1' },
+    sideB: { type: 'standing', poolId: 'S_PAIRING', rank: 2, label: '他組較弱第 1' },
     scores: [
       { a: null, b: null },
       { a: null, b: null },
@@ -411,8 +411,8 @@ export const DEFAULT_MATCHES: MatchDefinition[] = [
     durationMin: 20,
     targetPoints: 15,
     bestOf: 3,
-    sideA: { type: 'standing', poolId: 'S_SEEDS', rank: 2, label: '晉級四組積分第 2' },
-    sideB: { type: 'standing', poolId: 'S_SEEDS', rank: 3, label: '晉級四組積分第 3' },
+    sideA: { type: 'standing', poolId: 'S_PAIRING', rank: 3, label: '雙晉級組外卡' },
+    sideB: { type: 'standing', poolId: 'S_PAIRING', rank: 4, label: '他組較強第 1' },
     scores: [
       { a: null, b: null },
       { a: null, b: null },

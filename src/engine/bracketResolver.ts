@@ -61,15 +61,15 @@ export function normalizeMatchRef(m: MatchDefinition): MatchDefinition {
   if (m.id === 'S-SF1') {
     return {
       ...m,
-      sideA: { type: 'standing', poolId: 'S_SEEDS', rank: 1, label: '晉級四組積分第 1' },
-      sideB: { type: 'standing', poolId: 'S_SEEDS', rank: 4, label: '晉級四組積分第 4' },
+      sideA: { type: 'standing', poolId: 'S_PAIRING', rank: 1, label: '雙晉級組第 1' },
+      sideB: { type: 'standing', poolId: 'S_PAIRING', rank: 2, label: '他組較弱第 1' },
     };
   }
   if (m.id === 'S-SF2') {
     return {
       ...m,
-      sideA: { type: 'standing', poolId: 'S_SEEDS', rank: 2, label: '晉級四組積分第 2' },
-      sideB: { type: 'standing', poolId: 'S_SEEDS', rank: 3, label: '晉級四組積分第 3' },
+      sideA: { type: 'standing', poolId: 'S_PAIRING', rank: 3, label: '雙晉級組外卡' },
+      sideB: { type: 'standing', poolId: 'S_PAIRING', rank: 4, label: '他組較強第 1' },
     };
   }
   return m;
@@ -189,57 +189,128 @@ export function resolveTournament(data: TournamentData): ResolvedTournament {
     },
   });
 
-  // 2b. Re-seed the 4 S-group qualifiers (S1 #1, S2 #1, S3 #1, S_WILDCARD #1) by score (#1 vs #4, #2 vs #3)
+  // 2b. S-group Semifinal Pairing (Same-Group Avoidance):
+  // Find which group produced 2 qualifiers (group #1 + wildcard #1).
+  // Compare the other two groups' #1 teams to determine stronger vs weaker:
+  //   SF1: Double-qualifier group #1  vs  Weaker of the other two groups' #1
+  //   SF2: Double-qualifier wildcard  vs  Stronger of the other two groups' #1
   const wildcardPool = standingsByPool['S_WILDCARD'];
-  const sSeedSlotIds: string[] = [];
-  const sSeedPrecomputed: Record<string, RawSlotStats> = {};
-  const addSeedRow = (row: TeamStandingRow | undefined) => {
-    if (!row || sSeedPrecomputed[row.slotId]) return;
-    sSeedSlotIds.push(row.slotId);
-    sSeedPrecomputed[row.slotId] = {
-      slotId: row.slotId,
-      played: row.played,
-      wins: row.wins,
-      losses: row.losses,
-      points: row.points,
-      setsWon: row.setsWon,
-      setsLost: row.setsLost,
-      setDiff: row.setDiff,
-      pointsWon: row.pointsWon,
-      pointsLost: row.pointsLost,
-      pointDiff: row.pointDiff,
-    };
-  };
+  const wildcardWinner = wildcardPool.rows[0];
+  const wildcardGroupId = wildcardWinner
+    ? (data.slots.find((s) => s.id === wildcardWinner.slotId)?.blockLabel as
+        | 'S1'
+        | 'S2'
+        | 'S3'
+        | undefined)
+    : undefined;
 
-  for (const pool of sPools) {
-    addSeedRow(pool.rows[0]);
-  }
-  addSeedRow(wildcardPool.rows[0]);
-
-  const sSeedsReady =
+  const sPairingReadyBase =
     sAllGroupsDone &&
     wildcardPool.isComplete &&
-    !wildcardPool.rows[0]?.needsPlayoff &&
-    sSeedSlotIds.length === 4;
+    !wildcardWinner?.needsPlayoff &&
+    Boolean(wildcardGroupId);
 
-  standingsByPool['S_SEEDS'] = computePoolStandings({
-    poolId: 'S_SEEDS',
+  let pairingRows: TeamStandingRow[] = [];
+  let pairingPendingPlayoffs: PoolStandingsResult['pendingPlayoffs'] = [];
+  let sPairingComplete = false;
+
+  if (sPairingReadyBase && wildcardGroupId && wildcardWinner) {
+    const doubleGroupWinner = standingsByPool[wildcardGroupId].rows[0];
+    const otherGroupIds = (['S1', 'S2', 'S3'] as const).filter((id) => id !== wildcardGroupId);
+    const otherWinnerRows = otherGroupIds
+      .map((id) => standingsByPool[id].rows[0])
+      .filter(Boolean) as TeamStandingRow[];
+
+    const otherSlotIds = otherWinnerRows.map((r) => r.slotId);
+    const otherPrecomputed: Record<string, RawSlotStats> = {};
+    for (const r of otherWinnerRows) {
+      otherPrecomputed[r.slotId] = {
+        slotId: r.slotId,
+        played: r.played,
+        wins: r.wins,
+        losses: r.losses,
+        points: r.points,
+        setsWon: r.setsWon,
+        setsLost: r.setsLost,
+        setDiff: r.setDiff,
+        pointsWon: r.pointsWon,
+        pointsLost: r.pointsLost,
+        pointDiff: r.pointDiff,
+      };
+    }
+
+    const otherComparison = computePoolStandings({
+      poolId: 'S_PAIRING',
+      division: 'S',
+      title: '其餘兩組第 1 名強弱比較',
+      slotIds: otherSlotIds,
+      matches: [],
+      teams: data.teams,
+      slotAssignments: data.slotAssignments,
+      config: data.config,
+      playoffs: data.playoffs,
+      precomputedStats: otherPrecomputed,
+      crossGroupMode: true,
+      matchCountOverride: {
+        total: sTotalMatches,
+        completed: sCompletedMatches,
+        isComplete: true,
+      },
+    });
+    pairingPendingPlayoffs = otherComparison.pendingPlayoffs;
+
+    const otherStronger = otherComparison.rows[0];
+    const otherWeaker = otherComparison.rows[1];
+
+    if (doubleGroupWinner && otherStronger && otherWeaker) {
+      const doubleName = `${doubleGroupWinner.slotId} ${doubleGroupWinner.teamName}`.trim();
+      const wcName = `${wildcardWinner.slotId} ${wildcardWinner.teamName}`.trim();
+      const strongerName = `${otherStronger.slotId} ${otherStronger.teamName}`.trim();
+      const weakerName = `${otherWeaker.slotId} ${otherWeaker.teamName}`.trim();
+
+      pairingRows = [
+        {
+          ...doubleGroupWinner,
+          rank: 1,
+          ruleDetail: `${wildcardGroupId} 組有兩組晉級四強（${doubleName}、${wcName}）；為避免同組對戰，${wildcardGroupId} 第 1 名對戰其餘兩組中成績較弱之 ${weakerName}。`,
+        },
+        {
+          ...otherWeaker,
+          rank: 2,
+          ruleBadge: otherWeaker.needsPlayoff
+            ? otherWeaker.ruleBadge
+            : `他組較弱（${otherWeaker.ruleBadge}）`,
+          ruleDetail: `${wildcardGroupId} 組出線兩隊；其餘兩組第 1 名比較（${strongerName} vs ${weakerName}）後，${weakerName} 成績較弱，對戰雙晉級組第 1（${doubleName}）。${otherWeaker.ruleDetail}`,
+        },
+        {
+          ...wildcardWinner,
+          rank: 3,
+          ruleBadge: `剩餘6組取1：${wildcardWinner.ruleBadge}`,
+          ruleDetail: `剩餘 6 組擇優外卡晉級（${wildcardWinner.ruleDetail}）；為避免同組對戰，對戰其餘兩組中成績較強之 ${strongerName}。`,
+        },
+        {
+          ...otherStronger,
+          rank: 4,
+          ruleBadge: otherStronger.needsPlayoff
+            ? otherStronger.ruleBadge
+            : `他組較強（${otherStronger.ruleBadge}）`,
+          ruleDetail: `${wildcardGroupId} 組出線兩隊；其餘兩組第 1 名比較（${strongerName} vs ${weakerName}）後，${strongerName} 成績較強，對戰雙晉級組外卡（${wcName}）。${otherStronger.ruleDetail}`,
+        },
+      ];
+      sPairingComplete = true;
+    }
+  }
+
+  standingsByPool['S_PAIRING'] = {
+    poolId: 'S_PAIRING',
     division: 'S',
-    title: 'S組四強種子排名（#1 vs #4、#2 vs #3）',
-    slotIds: sSeedSlotIds,
-    matches: [],
-    teams: data.teams,
-    slotAssignments: data.slotAssignments,
-    config: data.config,
-    playoffs: data.playoffs,
-    precomputedStats: sSeedPrecomputed,
-    crossGroupMode: true,
-    matchCountOverride: {
-      total: sTotalMatches,
-      completed: sCompletedMatches,
-      isComplete: sSeedsReady,
-    },
-  });
+    title: 'S組四強同組迴避配對',
+    totalMatches: sTotalMatches,
+    completedMatches: sCompletedMatches,
+    isComplete: sPairingComplete,
+    rows: pairingRows,
+    pendingPlayoffs: pairingPendingPlayoffs,
+  };
 
   // 3. Resolve matches in dependency order: group -> semifinal -> final
   const stageOrder = { group: 0, semifinal: 1, final: 2, third_place: 2 };

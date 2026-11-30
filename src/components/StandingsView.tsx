@@ -25,33 +25,33 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 
   const wildcardWinnerSlotId =
     resolved.standingsByPool['S_WILDCARD']?.isComplete &&
-    !resolved.standingsByPool['S_WILDCARD']?.rows[0]?.needsPlayoff
+      !resolved.standingsByPool['S_WILDCARD']?.rows[0]?.needsPlayoff
       ? resolved.standingsByPool['S_WILDCARD']?.rows[0]?.slotId ?? null
       : null;
 
   const pools: { pool: PoolStandingsResult; qualifyCount: number; cutoffText?: string }[] =
     division === 'O'
       ? [
-          { pool: resolved.standingsByPool['O1'], qualifyCount: 2 },
-          { pool: resolved.standingsByPool['O2'], qualifyCount: 2 },
-        ]
+        { pool: resolved.standingsByPool['O1'], qualifyCount: 2 },
+        { pool: resolved.standingsByPool['O2'], qualifyCount: 2 },
+      ]
       : [
-          {
-            pool: resolved.standingsByPool['S1'],
-            qualifyCount: 1,
-            cutoffText: '▲ 以上第 1 名直接晉級四強',
-          },
-          {
-            pool: resolved.standingsByPool['S2'],
-            qualifyCount: 1,
-            cutoffText: '▲ 以上第 1 名直接晉級四強',
-          },
-          {
-            pool: resolved.standingsByPool['S3'],
-            qualifyCount: 1,
-            cutoffText: '▲ 以上第 1 名直接晉級四強',
-          },
-        ];
+        {
+          pool: resolved.standingsByPool['S1'],
+          qualifyCount: 1,
+          cutoffText: '▲ 以上第 1 名直接晉級四強',
+        },
+        {
+          pool: resolved.standingsByPool['S2'],
+          qualifyCount: 1,
+          cutoffText: '▲ 以上第 1 名直接晉級四強',
+        },
+        {
+          pool: resolved.standingsByPool['S3'],
+          qualifyCount: 1,
+          cutoffText: '▲ 以上第 1 名直接晉級四強',
+        },
+      ];
 
   return (
     <div className="space-y-5">
@@ -77,8 +77,8 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
             <ol className="list-decimal list-inside space-y-2 text-[15px] text-slate-700 dark:text-slate-300 leading-relaxed">
               <li>
                 <strong className="text-slate-900 dark:text-white">基本積分：</strong>
-                勝 1 場得 1 分（O1 / O2 各取前 2 名晉級四強；S1 / S2 / S3 各取第 1 名直接晉級，剩餘 6
-                組取分數最高 1 組晉級，4 強依積分重排種子為 #1 vs #4、#2 vs #3）。
+                勝 1 場得 1 分（O1 / O2 各取前 2 名晉級四強；S1 / S2 / S3 各取第 1 名亮綠燈直接晉級，剩餘 6
+                組取最高分 1 組亮紅燈外卡晉級；四強為避免同組對戰，由雙晉級組第 1 對戰其餘兩組中較弱第 1、雙晉級組外卡對戰其餘兩組中較強第 1）。
               </li>
               <li>
                 <strong className="text-slate-900 dark:text-white">規則 1（兩隊積分相等）：</strong>
@@ -116,11 +116,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02] px-4 sm:px-5 py-4">
             <div className="flex flex-wrap items-center gap-2.5">
               <Trophy
-                className={`h-5 w-5 ${
-                  pool.division === 'O'
-                    ? 'text-sky-600 dark:text-sky-400'
-                    : 'text-emerald-600 dark:text-emerald-400'
-                }`}
+                className={`h-5 w-5 ${pool.division === 'O'
+                  ? 'text-sky-600 dark:text-sky-400'
+                  : 'text-emerald-600 dark:text-emerald-400'
+                  }`}
               />
               <div>
                 <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
@@ -159,22 +158,20 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                 <React.Fragment key={row.slotId}>
                   <div
                     onClick={() => onSelectSlot(row.slotId)}
-                    className={`p-4 space-y-3 border-b border-slate-100 dark:border-white/[0.07] cursor-pointer transition ${
-                      isSel
-                        ? 'bg-sky-50 dark:bg-sky-500/15'
-                        : qualifies
-                          ? 'bg-slate-50/70 dark:bg-white/[0.03]'
-                          : 'bg-transparent'
-                    }`}
+                    className={`p-4 space-y-3 border-b border-slate-100 dark:border-white/[0.07] cursor-pointer transition ${isSel
+                      ? 'bg-sky-50 dark:bg-sky-500/15'
+                      : qualifies
+                        ? 'bg-slate-50/70 dark:bg-white/[0.03]'
+                        : 'bg-transparent'
+                      }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-3 min-w-0">
                         <span
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base font-black ${
-                            qualifies
-                              ? 'bg-emerald-500 text-white dark:text-slate-950 shadow-[0_0_12px_rgba(16,185,129,0.55)] ring-2 ring-emerald-400/40'
-                              : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400'
-                          }`}
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base font-black ${qualifies
+                            ? 'bg-emerald-500 text-white dark:text-slate-950 shadow-[0_0_12px_rgba(16,185,129,0.55)] ring-2 ring-emerald-400/40'
+                            : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400'
+                            }`}
                         >
                           {row.rank}
                         </span>
@@ -212,13 +209,12 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       <div className="rounded-xl bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/10 p-2">
                         <div className="text-xs text-slate-500 dark:text-slate-400">勝局−負局</div>
                         <div
-                          className={`text-base font-bold ${
-                            row.setDiff > 0
-                              ? 'text-emerald-700 dark:text-emerald-400'
-                              : row.setDiff < 0
-                                ? 'text-rose-600 dark:text-rose-400'
-                                : 'text-slate-700 dark:text-slate-300'
-                          }`}
+                          className={`text-base font-bold ${row.setDiff > 0
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : row.setDiff < 0
+                              ? 'text-rose-600 dark:text-rose-400'
+                              : 'text-slate-700 dark:text-slate-300'
+                            }`}
                         >
                           {row.setDiff > 0 ? `+${row.setDiff}` : row.setDiff}
                         </div>
@@ -226,13 +222,12 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                       <div className="rounded-xl bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/10 p-2">
                         <div className="text-xs text-slate-500 dark:text-slate-400">勝分−負分</div>
                         <div
-                          className={`text-base font-bold ${
-                            row.pointDiff > 0
-                              ? 'text-emerald-700 dark:text-emerald-400'
-                              : row.pointDiff < 0
-                                ? 'text-rose-600 dark:text-rose-400'
-                                : 'text-slate-700 dark:text-slate-300'
-                          }`}
+                          className={`text-base font-bold ${row.pointDiff > 0
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : row.pointDiff < 0
+                              ? 'text-rose-600 dark:text-rose-400'
+                              : 'text-slate-700 dark:text-slate-300'
+                            }`}
                         >
                           {row.pointDiff > 0 ? `+${row.pointDiff}` : row.pointDiff}
                         </div>
@@ -247,15 +242,15 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                         standingRow={row}
                         onClickPlayoff={
                           row.needsPlayoff &&
-                          row.playoffTieKey &&
-                          row.playoffCandidates &&
-                          isAdmin
+                            row.playoffTieKey &&
+                            row.playoffCandidates &&
+                            isAdmin
                             ? () =>
-                                onOpenPlayoffModal({
-                                  poolId: pool.poolId,
-                                  tieKey: row.playoffTieKey!,
-                                  slotIds: row.playoffCandidates!,
-                                })
+                              onOpenPlayoffModal({
+                                poolId: pool.poolId,
+                                tieKey: row.playoffTieKey!,
+                                slotIds: row.playoffCandidates!,
+                              })
                             : undefined
                         }
                       />
@@ -303,21 +298,19 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                     <React.Fragment key={row.slotId}>
                       <tr
                         onClick={() => onSelectSlot(row.slotId)}
-                        className={`border-b border-slate-100 dark:border-white/[0.06] cursor-pointer transition ${
-                          isSel
-                            ? 'bg-sky-50 dark:bg-sky-500/15'
-                            : qualifies
-                              ? 'bg-slate-50/70 dark:bg-white/[0.03] hover:bg-slate-100/70 dark:hover:bg-white/[0.06]'
-                              : 'hover:bg-slate-50 dark:hover:bg-white/[0.03]'
-                        }`}
+                        className={`border-b border-slate-100 dark:border-white/[0.06] cursor-pointer transition ${isSel
+                          ? 'bg-sky-50 dark:bg-sky-500/15'
+                          : qualifies
+                            ? 'bg-slate-50/70 dark:bg-white/[0.03] hover:bg-slate-100/70 dark:hover:bg-white/[0.06]'
+                            : 'hover:bg-slate-50 dark:hover:bg-white/[0.03]'
+                          }`}
                       >
                         <td className="px-4 py-3.5">
                           <span
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-sm font-black ${
-                              qualifies
-                                ? 'bg-emerald-500 text-white dark:text-slate-950 shadow-[0_0_10px_rgba(16,185,129,0.55)] ring-2 ring-emerald-400/40'
-                                : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400'
-                            }`}
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-sm font-black ${qualifies
+                              ? 'bg-emerald-500 text-white dark:text-slate-950 shadow-[0_0_10px_rgba(16,185,129,0.55)] ring-2 ring-emerald-400/40'
+                              : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400'
+                              }`}
                           >
                             {row.rank}
                           </span>
@@ -385,15 +378,15 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                               standingRow={row}
                               onClickPlayoff={
                                 row.needsPlayoff &&
-                                row.playoffTieKey &&
-                                row.playoffCandidates &&
-                                isAdmin
+                                  row.playoffTieKey &&
+                                  row.playoffCandidates &&
+                                  isAdmin
                                   ? () =>
-                                      onOpenPlayoffModal({
-                                        poolId: pool.poolId,
-                                        tieKey: row.playoffTieKey!,
-                                        slotIds: row.playoffCandidates!,
-                                      })
+                                    onOpenPlayoffModal({
+                                      poolId: pool.poolId,
+                                      tieKey: row.playoffTieKey!,
+                                      slotIds: row.playoffCandidates!,
+                                    })
                                   : undefined
                               }
                             />

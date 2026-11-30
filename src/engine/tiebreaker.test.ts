@@ -259,20 +259,21 @@ describe('Tie-breaker & Bracket Resolution Engine', () => {
     // S2-B (1W, +9) beats S1-B (1W, +5), S3-B (1W, -4), S3-C (1W, -6) for the #1 wildcard spot!
     expect(wc.rows[0].slotId).toBe('S2-B');
 
-    // Re-seeded Top 4 by score (#1 vs #4, #2 vs #3):
-    // S2-A (2W, +15) -> Seed #1
-    // S1-A (2W, +8)  -> Seed #2
-    // S3-A (1W, +10) -> Seed #3
-    // S2-B (1W, +9)  -> Seed #4
-    const seeds = resolved.standingsByPool['S_SEEDS'];
-    expect(seeds.isComplete).toBe(true);
-    expect(seeds.rows.map((r) => r.slotId)).toEqual(['S2-A', 'S1-A', 'S3-A', 'S2-B']);
+    // Same-group avoidance pairing:
+    // S2 produced 2 qualifiers (S2-A #1, S2-B wildcard).
+    // Compare the other two groups' #1 teams: S1-A (2W, +8) is stronger than S3-A (1W, +10).
+    // Therefore:
+    //   S-SF1: S2-A (double group #1) vs S3-A (weaker other group #1)
+    //   S-SF2: S2-B (double group wildcard) vs S1-A (stronger other group #1)
+    const pairing = resolved.standingsByPool['S_PAIRING'];
+    expect(pairing.isComplete).toBe(true);
+    expect(pairing.rows.map((r) => r.slotId)).toEqual(['S2-A', 'S3-A', 'S2-B', 'S1-A']);
 
-    // Semifinals populated automatically: #1 vs #4, #2 vs #3
+    // Semifinals populated automatically without same-group clash
     expect(resolved.matchesById['S-SF1'].sideA.slotId).toBe('S2-A');
-    expect(resolved.matchesById['S-SF1'].sideB.slotId).toBe('S2-B');
-    expect(resolved.matchesById['S-SF2'].sideA.slotId).toBe('S1-A');
-    expect(resolved.matchesById['S-SF2'].sideB.slotId).toBe('S3-A');
+    expect(resolved.matchesById['S-SF1'].sideB.slotId).toBe('S3-A');
+    expect(resolved.matchesById['S-SF2'].sideA.slotId).toBe('S2-B');
+    expect(resolved.matchesById['S-SF2'].sideB.slotId).toBe('S1-A');
   });
 
   it('handles BO3 Finals G1/G2/G3 correctly (2-0 disables G3, 1-1 requires G3)', () => {

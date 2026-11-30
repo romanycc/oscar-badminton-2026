@@ -393,17 +393,19 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
 
   const wildcardWinnerSlotId =
     resolved.standingsByPool['S_WILDCARD']?.isComplete &&
-    !resolved.standingsByPool['S_WILDCARD']?.rows[0]?.needsPlayoff
+      !resolved.standingsByPool['S_WILDCARD']?.rows[0]?.needsPlayoff
       ? resolved.standingsByPool['S_WILDCARD']?.rows[0]?.slotId ?? null
       : null;
 
-  const seedsPool = resolved.standingsByPool['S_SEEDS'];
+  const pairingPool = resolved.standingsByPool['S_PAIRING'];
   const getSSeedTag = (slotId: string, isWildcard: boolean): string => {
-    if (seedsPool?.isComplete) {
-      const seedRow = seedsPool.rows.find((r) => r.slotId === slotId);
-      if (seedRow) {
-        const sf = seedRow.rank === 1 || seedRow.rank === 4 ? '四強 #1' : '四強 #2';
-        return `${isWildcard ? '外卡・' : ''}晉級四組積分第 ${seedRow.rank} → ${sf}`;
+    if (pairingPool?.isComplete) {
+      const pairRow = pairingPool.rows.find((r) => r.slotId === slotId);
+      if (pairRow) {
+        if (pairRow.rank === 1) return '雙晉級組第 1 → 四強 #1';
+        if (pairRow.rank === 2) return '他組較弱第 1 → 四強 #1';
+        if (pairRow.rank === 3) return '外卡 → 四強 #2';
+        if (pairRow.rank === 4) return '他組較強第 1 → 四強 #2';
       }
     }
     return isWildcard ? '剩餘6組晉級四強' : '直接晉級四強';
@@ -911,7 +913,7 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                 </h3>
                 {division === 'S' && (
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    晉級四組依積分對戰：第 1 vs 第 4、第 2 vs 第 3
+                    同組迴避：雙晉級組第 1 vs 他組較弱第 1・外卡 vs 他組較強第 1
                   </p>
                 )}
               </div>
@@ -981,7 +983,7 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
               </h3>
               {division === 'S' && (
                 <span className="text-xs text-slate-500 dark:text-slate-400">
-                  積分 1v4・2v3
+                  同組迴避配對
                 </span>
               )}
             </div>
