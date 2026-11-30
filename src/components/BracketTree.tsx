@@ -403,9 +403,9 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
       const pairRow = pairingPool.rows.find((r) => r.slotId === slotId);
       if (pairRow) {
         if (pairRow.rank === 1) return '雙晉級組第 1 → 四強 #1';
-        if (pairRow.rank === 2) return '他組積分較低第 1 → 四強 #1';
+        if (pairRow.rank === 2) return '他組積分較低者 → 四強 #1';
         if (pairRow.rank === 3) return '外卡 → 四強 #2';
-        if (pairRow.rank === 4) return '他組積分較高第 1 → 四強 #2';
+        if (pairRow.rank === 4) return '他組積分較高者 → 四強 #2';
       }
     }
     return isWildcard ? '剩餘6組晉級四強' : '直接晉級四強';
@@ -913,7 +913,7 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                 </h3>
                 {division === 'S' && (
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    同組迴避：雙晉級組第 1 vs 他組積分較低第 1・外卡 vs 他組積分較高第 1
+                    同組迴避：雙晉級組第 1 vs 他組積分較低者・外卡 vs 他組積分較高者
                   </p>
                 )}
               </div>

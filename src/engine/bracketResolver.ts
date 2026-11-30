@@ -62,14 +62,14 @@ export function normalizeMatchRef(m: MatchDefinition): MatchDefinition {
     return {
       ...m,
       sideA: { type: 'standing', poolId: 'S_PAIRING', rank: 1, label: '雙晉級組第 1' },
-      sideB: { type: 'standing', poolId: 'S_PAIRING', rank: 2, label: '他組積分較低第 1' },
+      sideB: { type: 'standing', poolId: 'S_PAIRING', rank: 2, label: '他組積分較低者' },
     };
   }
   if (m.id === 'S-SF2') {
     return {
       ...m,
       sideA: { type: 'standing', poolId: 'S_PAIRING', rank: 3, label: '雙晉級組外卡' },
-      sideB: { type: 'standing', poolId: 'S_PAIRING', rank: 4, label: '他組積分較高第 1' },
+      sideB: { type: 'standing', poolId: 'S_PAIRING', rank: 4, label: '他組積分較高者' },
     };
   }
   return m;
