@@ -372,7 +372,7 @@ export const DEFAULT_MATCHES: MatchDefinition[] = [
     targetPoints: 15,
     bestOf: 3,
     sideA: { type: 'standing', poolId: 'S_PAIRING', rank: 1, label: '雙晉級組第 1' },
-    sideB: { type: 'standing', poolId: 'S_PAIRING', rank: 2, label: '他組較弱第 1' },
+    sideB: { type: 'standing', poolId: 'S_PAIRING', rank: 2, label: '他組積分較低第 1' },
     scores: [
       { a: null, b: null },
       { a: null, b: null },
@@ -412,7 +412,7 @@ export const DEFAULT_MATCHES: MatchDefinition[] = [
     targetPoints: 15,
     bestOf: 3,
     sideA: { type: 'standing', poolId: 'S_PAIRING', rank: 3, label: '雙晉級組外卡' },
-    sideB: { type: 'standing', poolId: 'S_PAIRING', rank: 4, label: '他組較強第 1' },
+    sideB: { type: 'standing', poolId: 'S_PAIRING', rank: 4, label: '他組積分較高第 1' },
     scores: [
       { a: null, b: null },
       { a: null, b: null },

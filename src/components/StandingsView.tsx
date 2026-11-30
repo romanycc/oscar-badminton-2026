@@ -78,7 +78,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               <li>
                 <strong className="text-slate-900 dark:text-white">基本積分：</strong>
                 勝 1 場得 1 分（O1 / O2 各取前 2 名晉級四強；S1 / S2 / S3 各取第 1 名亮綠燈直接晉級，剩餘 6
-                組取最高分 1 組亮紅燈外卡晉級；四強為避免同組對戰，由雙晉級組第 1 對戰其餘兩組中較弱第 1、雙晉級組外卡對戰其餘兩組中較強第 1）。
+                組取最高分 1 組亮紅燈外卡晉級；四強為避免同組對戰，由雙晉級組第 1 對戰其餘兩組中積分較低第 1、雙晉級組外卡對戰其餘兩組中積分較高第 1）。
               </li>
               <li>
                 <strong className="text-slate-900 dark:text-white">規則 1（兩隊積分相等）：</strong>

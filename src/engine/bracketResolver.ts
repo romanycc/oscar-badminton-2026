@@ -62,14 +62,14 @@ export function normalizeMatchRef(m: MatchDefinition): MatchDefinition {
     return {
       ...m,
       sideA: { type: 'standing', poolId: 'S_PAIRING', rank: 1, label: '雙晉級組第 1' },
-      sideB: { type: 'standing', poolId: 'S_PAIRING', rank: 2, label: '他組較弱第 1' },
+      sideB: { type: 'standing', poolId: 'S_PAIRING', rank: 2, label: '他組積分較低第 1' },
     };
   }
   if (m.id === 'S-SF2') {
     return {
       ...m,
       sideA: { type: 'standing', poolId: 'S_PAIRING', rank: 3, label: '雙晉級組外卡' },
-      sideB: { type: 'standing', poolId: 'S_PAIRING', rank: 4, label: '他組較強第 1' },
+      sideB: { type: 'standing', poolId: 'S_PAIRING', rank: 4, label: '他組積分較高第 1' },
     };
   }
   return m;
@@ -242,7 +242,7 @@ export function resolveTournament(data: TournamentData): ResolvedTournament {
     const otherComparison = computePoolStandings({
       poolId: 'S_PAIRING',
       division: 'S',
-      title: '其餘兩組第 1 名強弱比較',
+      title: '其餘兩組第 1 名積分高低比較',
       slotIds: otherSlotIds,
       matches: [],
       teams: data.teams,
@@ -272,29 +272,29 @@ export function resolveTournament(data: TournamentData): ResolvedTournament {
         {
           ...doubleGroupWinner,
           rank: 1,
-          ruleDetail: `${wildcardGroupId} 組有兩組晉級四強（${doubleName}、${wcName}）；為避免同組對戰，${wildcardGroupId} 第 1 名對戰其餘兩組中成績較弱之 ${weakerName}。`,
+          ruleDetail: `${wildcardGroupId} 組有兩組晉級四強（${doubleName}、${wcName}）；為避免同組對戰，${wildcardGroupId} 第 1 名對戰其餘兩組中積分較低之 ${weakerName}。`,
         },
         {
           ...otherWeaker,
           rank: 2,
           ruleBadge: otherWeaker.needsPlayoff
             ? otherWeaker.ruleBadge
-            : `他組較弱（${otherWeaker.ruleBadge}）`,
-          ruleDetail: `${wildcardGroupId} 組出線兩隊；其餘兩組第 1 名比較（${strongerName} vs ${weakerName}）後，${weakerName} 成績較弱，對戰雙晉級組第 1（${doubleName}）。${otherWeaker.ruleDetail}`,
+            : `他組積分較低（${otherWeaker.ruleBadge}）`,
+          ruleDetail: `${wildcardGroupId} 組出線兩隊；其餘兩組第 1 名比較（${strongerName} vs ${weakerName}）後，${weakerName} 積分較低，對戰雙晉級組第 1（${doubleName}）。${otherWeaker.ruleDetail}`,
         },
         {
           ...wildcardWinner,
           rank: 3,
           ruleBadge: `剩餘6組取1：${wildcardWinner.ruleBadge}`,
-          ruleDetail: `剩餘 6 組擇優外卡晉級（${wildcardWinner.ruleDetail}）；為避免同組對戰，對戰其餘兩組中成績較強之 ${strongerName}。`,
+          ruleDetail: `剩餘 6 組擇優外卡晉級（${wildcardWinner.ruleDetail}）；為避免同組對戰，對戰其餘兩組中積分較高之 ${strongerName}。`,
         },
         {
           ...otherStronger,
           rank: 4,
           ruleBadge: otherStronger.needsPlayoff
             ? otherStronger.ruleBadge
-            : `他組較強（${otherStronger.ruleBadge}）`,
-          ruleDetail: `${wildcardGroupId} 組出線兩隊；其餘兩組第 1 名比較（${strongerName} vs ${weakerName}）後，${strongerName} 成績較強，對戰雙晉級組外卡（${wcName}）。${otherStronger.ruleDetail}`,
+            : `他組積分較高（${otherStronger.ruleBadge}）`,
+          ruleDetail: `${wildcardGroupId} 組出線兩隊；其餘兩組第 1 名比較（${strongerName} vs ${weakerName}）後，${strongerName} 積分較高，對戰雙晉級組外卡（${wcName}）。${otherStronger.ruleDetail}`,
         },
       ];
       sPairingComplete = true;

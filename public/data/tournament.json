@@ -775,7 +775,7 @@
         "type": "standing",
         "poolId": "S_PAIRING",
         "rank": 2,
-        "label": "他組較弱第 1"
+        "label": "他組積分較低第 1"
       },
       "scores": [
         {
@@ -853,7 +853,7 @@
         "type": "standing",
         "poolId": "S_PAIRING",
         "rank": 4,
-        "label": "他組較強第 1"
+        "label": "他組積分較高第 1"
       },
       "scores": [
         {
