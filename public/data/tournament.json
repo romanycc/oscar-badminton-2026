@@ -4,7 +4,7 @@
   "subtitle": "O組 / S組 互動賽程・即時積分判定・場地查詢",
   "date": "2026-12-30",
   "startTime": "14:00",
-  "updatedAt": "2026-11-30T11:32:47.333Z",
+  "updatedAt": "2026-11-30T11:50:18.599Z",
   "config": {
     "winPoints": 1,
     "lossPoints": 0,
@@ -195,21 +195,21 @@
     }
   ],
   "slotAssignments": {
-    "O1-A": null,
-    "O1-B": null,
-    "O1-C": null,
-    "O2-A": null,
-    "O2-B": null,
-    "O2-C": null,
-    "S1-A": null,
-    "S1-B": null,
-    "S1-C": null,
-    "S2-A": null,
-    "S2-B": null,
-    "S2-C": null,
-    "S3-A": null,
-    "S3-B": null,
-    "S3-C": null
+    "O1-A": "team-o-1796038305176-2",
+    "O1-B": "team-o-1796038305176-0",
+    "O1-C": "team-o-1796038305176-5",
+    "O2-A": "team-o-1796038305176-4",
+    "O2-B": "team-o-1796038305176-3",
+    "O2-C": "team-o-1796038305176-1",
+    "S1-A": "team-s-1796038272437-0",
+    "S1-B": "team-s-1796038272437-8",
+    "S1-C": "team-s-1796038272437-5",
+    "S2-A": "team-s-1796038272437-7",
+    "S2-B": "team-s-1796038272437-1",
+    "S2-C": "team-s-1796038272437-2",
+    "S3-A": "team-s-1796038272437-3",
+    "S3-B": "team-s-1796038272437-4",
+    "S3-C": "team-s-1796038272437-6"
   },
   "timetableBlocks": [
     {
