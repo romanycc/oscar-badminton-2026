@@ -33,7 +33,6 @@ export function evaluateMatchOutcome(
   const setsNeeded = bestOf === 3 ? 2 : 1;
 
   for (let i = 0; i < scores.length; i++) {
-    // If match already won in BO3 (e.g., 2-0), ignore any lingering Game 3 values
     if (setsWonA >= setsNeeded || setsWonB >= setsNeeded) {
       break;
     }
@@ -75,7 +74,7 @@ export function evaluateMatchOutcome(
   };
 }
 
-interface RawSlotStats {
+export interface RawSlotStats {
   slotId: string;
   played: number;
   wins: number;
@@ -93,7 +92,8 @@ function computeStatsForSlots(
   slotIds: string[],
   matches: MatchDefinition[],
   config: TieBreakerConfig,
-  restrictToSubset: boolean
+  restrictToSubset: boolean,
+  matchFilterBySlot?: (slotId: string, m: MatchDefinition) => boolean
 ): Record<string, RawSlotStats> {
   const allowed = new Set(slotIds);
   const map: Record<string, RawSlotStats> = {};
@@ -118,8 +118,8 @@ function computeStatsForSlots(
     const slotB = m.sideB.type === 'slot' ? m.sideB.slotId : undefined;
     if (!slotA || !slotB) continue;
 
-    const aIn = allowed.has(slotA);
-    const bIn = allowed.has(slotB);
+    const aIn = allowed.has(slotA) && (!matchFilterBySlot || matchFilterBySlot(slotA, m));
+    const bIn = allowed.has(slotB) && (!matchFilterBySlot || matchFilterBySlot(slotB, m));
     if (restrictToSubset ? !(aIn && bIn) : !(aIn || bIn)) continue;
 
     const outcome = evaluateMatchOutcome(m.scores, m.bestOf);
@@ -193,7 +193,8 @@ function resolveTiedGroup(
   overallStats: Record<string, RawSlotStats>,
   config: TieBreakerConfig,
   playoffs: Record<string, PlayoffResult>,
-  slotDisplayName: (slotId: string) => string
+  slotDisplayName: (slotId: string) => string,
+  crossGroupMode: boolean
 ): ResolvedOrderEntry[] {
   if (tiedSlotIds.length <= 1) {
     const slotId = tiedSlotIds[0];
@@ -208,8 +209,8 @@ function resolveTiedGroup(
     ];
   }
 
-  // ===== CASE 1: Exactly 2 teams tied -> Rule 1: Head-to-Head =====
-  if (tiedSlotIds.length === 2) {
+  // ===== CASE 1: Exactly 2 teams tied -> Rule 1: Head-to-Head (within same group) =====
+  if (tiedSlotIds.length === 2 && !crossGroupMode) {
     const [s1, s2] = tiedSlotIds;
     const h2hMatches = poolMatches.filter((m) => {
       const a = m.sideA.slotId;
@@ -247,22 +248,26 @@ function resolveTiedGroup(
         },
       ];
     }
-    // If the two teams never played each other directly (e.g., cross-block in S_ALL),
-    // fall through to Set Diff -> Point Diff -> 5pt Playoff with clear explanation!
   }
 
-  // ===== CASE 2: 3+ teams tied (or 2 teams without H2H) =====
-  // Calculate stats exclusively among the tied teams first
-  const subsetStats = computeStatsForSlots(tiedSlotIds, poolMatches, config, true);
-  const totalSubsetGames = Object.values(subsetStats).reduce((acc, s) => acc + s.played, 0);
-  const usedAllMatchesFallback = totalSubsetGames === 0;
-  const evalStats = usedAllMatchesFallback
-    ? computeStatsForSlots(tiedSlotIds, poolMatches, config, false)
-    : subsetStats;
+  // ===== CASE 2: 3+ teams tied (or cross-group wildcard comparison) =====
+  let evalStats: Record<string, RawSlotStats>;
+  let usedAllMatchesFallback: boolean;
+  let scopeLabel: string;
 
-  const scopeLabel = usedAllMatchesFallback
-    ? '（同分隊伍間無直接對戰，改採全部小組賽成績）'
-    : '（僅計算相關同分隊伍彼此對戰）';
+  if (crossGroupMode) {
+    evalStats = overallStats;
+    usedAllMatchesFallback = true;
+    scopeLabel = '（跨組擇優比較各隊小組賽成績）';
+  } else {
+    const subsetStats = computeStatsForSlots(tiedSlotIds, poolMatches, config, true);
+    const totalSubsetGames = Object.values(subsetStats).reduce((acc, s) => acc + s.played, 0);
+    usedAllMatchesFallback = totalSubsetGames === 0;
+    evalStats = usedAllMatchesFallback ? overallStats : subsetStats;
+    scopeLabel = usedAllMatchesFallback
+      ? '（同分隊伍間無直接對戰，改採全部小組賽成績）'
+      : '（僅計算相關同分隊伍彼此對戰）';
+  }
 
   const makeTieGroupStats = (slotId: string): TeamStandingRow['tieGroupStats'] => ({
     tiedSlotIds: [...tiedSlotIds],
@@ -300,7 +305,7 @@ function resolveTiedGroup(
           needsPlayoff: false,
           tieGroupStats: makeTieGroupStats(sid),
         });
-      } else if (bucket.length === 2 && config.recursiveH2HOnPartialSplit) {
+      } else if (bucket.length === 2 && !crossGroupMode && config.recursiveH2HOnPartialSplit) {
         const sub = resolveTiedGroup(
           bucket,
           poolId,
@@ -308,7 +313,8 @@ function resolveTiedGroup(
           overallStats,
           config,
           playoffs,
-          slotDisplayName
+          slotDisplayName,
+          false
         );
         result.push(
           ...sub.map((item) => ({
@@ -317,7 +323,6 @@ function resolveTiedGroup(
           }))
         );
       } else {
-        // Still tied on set diff -> break by point diff within this bucket (using evalStats)
         result.push(
           ...resolveByPointDiffAndPlayoff(
             bucket,
@@ -334,7 +339,6 @@ function resolveTiedGroup(
     return result;
   }
 
-  // All tied teams had identical set diff -> Step 2-2: Point Difference -> Step 2-3: 5pt Playoff
   return resolveByPointDiffAndPlayoff(
     tiedSlotIds,
     poolId,
@@ -404,7 +408,6 @@ function resolveByPointDiffAndPlayoff(
           });
         }
       } else {
-        // Needs 5-point playoff input from Admin!
         const sortedFallback = [...bucket].sort();
         for (const sid of sortedFallback) {
           const st = evalStats[sid];
@@ -427,7 +430,7 @@ function resolveByPointDiffAndPlayoff(
 }
 
 /**
- * Computes complete standings and tie-breaker explanations for a given pool ('O1', 'O2', or 'S_ALL').
+ * Computes complete standings and tie-breaker explanations for a pool ('O1', 'O2', 'S1', 'S2', 'S3', or 'S_WILDCARD').
  */
 export function computePoolStandings(params: {
   poolId: string;
@@ -439,6 +442,11 @@ export function computePoolStandings(params: {
   slotAssignments: Record<string, string | null>;
   config: TieBreakerConfig;
   playoffs: Record<string, PlayoffResult>;
+  /** Optional custom precomputed stats (used for cross-group wildcard pool) */
+  precomputedStats?: Record<string, RawSlotStats>;
+  crossGroupMode?: boolean;
+  /** Optional override for total/completed counts */
+  matchCountOverride?: { total: number; completed: number; isComplete: boolean };
 }): PoolStandingsResult {
   const {
     poolId,
@@ -450,15 +458,23 @@ export function computePoolStandings(params: {
     slotAssignments,
     config,
     playoffs,
+    precomputedStats,
+    crossGroupMode = false,
+    matchCountOverride,
   } = params;
 
   const teamById = new Map(teams.map((t) => [t.id, t]));
-  const poolMatches = matches.filter((m) => m.stage === 'group' && m.poolId === poolId);
+  const poolMatches = matches.filter(
+    (m) => m.stage === 'group' && (m.groupLabel === poolId || m.poolId === poolId)
+  );
 
-  const completedMatches = poolMatches.filter(
-    (m) => evaluateMatchOutcome(m.scores, m.bestOf).isComplete
-  ).length;
-  const isComplete = poolMatches.length > 0 && completedMatches === poolMatches.length;
+  const totalMatches = matchCountOverride ? matchCountOverride.total : poolMatches.length;
+  const completedMatches = matchCountOverride
+    ? matchCountOverride.completed
+    : poolMatches.filter((m) => evaluateMatchOutcome(m.scores, m.bestOf).isComplete).length;
+  const isComplete = matchCountOverride
+    ? matchCountOverride.isComplete
+    : poolMatches.length > 0 && completedMatches === poolMatches.length;
 
   const slotDisplayName = (slotId: string): string => {
     const tid = slotAssignments[slotId];
@@ -466,9 +482,9 @@ export function computePoolStandings(params: {
     return team ? `${slotId} ${team.name}` : slotId;
   };
 
-  const overallStats = computeStatsForSlots(slotIds, poolMatches, config, false);
+  const overallStats =
+    precomputedStats ?? computeStatsForSlots(slotIds, poolMatches, config, false);
 
-  // If no matches played at all, return neutral pending order
   if (completedMatches === 0) {
     const rows: TeamStandingRow[] = slotIds.map((slotId, index) => {
       const teamId = slotAssignments[slotId] ?? null;
@@ -499,7 +515,7 @@ export function computePoolStandings(params: {
       poolId,
       division,
       title,
-      totalMatches: poolMatches.length,
+      totalMatches,
       completedMatches: 0,
       isComplete: false,
       rows,
@@ -507,9 +523,6 @@ export function computePoolStandings(params: {
     };
   }
 
-  // Group slots by total points (descending)
-  // Note: If some slots in S_ALL were never played yet (e.g. only 6 teams entered),
-  // we still include all pool slots, sorting those with played > 0 ahead when points tie at 0.
   const byPoints = new Map<number, string[]>();
   for (const slotId of slotIds) {
     const pts = overallStats[slotId].points;
@@ -522,7 +535,6 @@ export function computePoolStandings(params: {
   const orderedEntries: ResolvedOrderEntry[] = [];
   for (const pts of sortedPoints) {
     const bucket = byPoints.get(pts)!;
-    // Separate unplayed slots from played slots if bucket has both
     const playedBucket = bucket.filter((id) => overallStats[id].played > 0);
     const unplayedBucket = bucket.filter((id) => overallStats[id].played === 0);
 
@@ -535,7 +547,8 @@ export function computePoolStandings(params: {
           overallStats,
           config,
           playoffs,
-          slotDisplayName
+          slotDisplayName,
+          crossGroupMode
         )
       );
     }
@@ -605,7 +618,7 @@ export function computePoolStandings(params: {
     poolId,
     division,
     title,
-    totalMatches: poolMatches.length,
+    totalMatches,
     completedMatches,
     isComplete,
     rows,

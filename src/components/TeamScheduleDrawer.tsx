@@ -35,7 +35,7 @@ export const TeamScheduleDrawer: React.FC<TeamScheduleDrawerProps> = ({
 
   const teamId = data.slotAssignments[slotId];
   const team = teamId ? data.teams.find((t) => t.id === teamId) : undefined;
-  const pool = resolved.standingsByPool[slot.poolId];
+  const pool = resolved.standingsByPool[slot.blockLabel];
   const standingRow = pool?.rows.find((r) => r.slotId === slotId);
   const scheduleItems = buildScheduleForSlot(slotId, data, resolved);
 
@@ -56,11 +56,10 @@ export const TeamScheduleDrawer: React.FC<TeamScheduleDrawerProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span
-                  className={`rounded-lg px-2.5 py-0.5 text-sm font-black ${
-                    slot.division === 'O'
-                      ? 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300'
-                      : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'
-                  }`}
+                  className={`rounded-lg px-2.5 py-0.5 text-sm font-black ${slot.division === 'O'
+                    ? 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300'
+                    : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'
+                    }`}
                 >
                   {slot.id}
                 </span>
@@ -124,13 +123,12 @@ export const TeamScheduleDrawer: React.FC<TeamScheduleDrawerProps> = ({
               return (
                 <div
                   key={item.matchId}
-                  className={`rounded-2xl border p-4 ${
-                    isConditional
-                      ? 'border-dashed border-slate-300 dark:border-white/15 bg-slate-50/70 dark:bg-[#0B0F17]/60'
-                      : isDone
-                        ? 'border-emerald-300 dark:border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-500/[0.06]'
-                        : 'border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#0B0F17]'
-                  }`}
+                  className={`rounded-2xl border p-4 ${isConditional
+                    ? 'border-dashed border-slate-300 dark:border-white/15 bg-slate-50/70 dark:bg-[#0B0F17]/60'
+                    : isDone
+                      ? 'border-emerald-300 dark:border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-500/[0.06]'
+                      : 'border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#0B0F17]'
+                    }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                     <div className="flex items-center gap-2">
@@ -164,11 +162,10 @@ export const TeamScheduleDrawer: React.FC<TeamScheduleDrawerProps> = ({
                     </div>
                     {item.resultBadge && (
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-extrabold ${
-                          item.resultBadge === '勝'
-                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'
-                            : 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300'
-                        }`}
+                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-extrabold ${item.resultBadge === '勝'
+                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'
+                          : 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300'
+                          }`}
                       >
                         <CheckCircle2 className="h-4 w-4" />
                         {item.resultBadge}

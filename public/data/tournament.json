@@ -134,63 +134,63 @@
       "id": "S1-A",
       "division": "S",
       "blockLabel": "S1",
-      "poolId": "S_ALL",
+      "poolId": "S1",
       "label": "S1-A"
     },
     {
       "id": "S1-B",
       "division": "S",
       "blockLabel": "S1",
-      "poolId": "S_ALL",
+      "poolId": "S1",
       "label": "S1-B"
     },
     {
       "id": "S1-C",
       "division": "S",
       "blockLabel": "S1",
-      "poolId": "S_ALL",
+      "poolId": "S1",
       "label": "S1-C"
     },
     {
       "id": "S2-A",
       "division": "S",
       "blockLabel": "S2",
-      "poolId": "S_ALL",
+      "poolId": "S2",
       "label": "S2-A"
     },
     {
       "id": "S2-B",
       "division": "S",
       "blockLabel": "S2",
-      "poolId": "S_ALL",
+      "poolId": "S2",
       "label": "S2-B"
     },
     {
       "id": "S2-C",
       "division": "S",
       "blockLabel": "S2",
-      "poolId": "S_ALL",
+      "poolId": "S2",
       "label": "S2-C"
     },
     {
       "id": "S3-A",
       "division": "S",
       "blockLabel": "S3",
-      "poolId": "S_ALL",
+      "poolId": "S3",
       "label": "S3-A"
     },
     {
       "id": "S3-B",
       "division": "S",
       "blockLabel": "S3",
-      "poolId": "S_ALL",
+      "poolId": "S3",
       "label": "S3-B"
     },
     {
       "id": "S3-C",
       "division": "S",
       "blockLabel": "S3",
-      "poolId": "S_ALL",
+      "poolId": "S3",
       "label": "S3-C"
     }
   ],
@@ -269,7 +269,7 @@
       "division": "S",
       "stage": "group",
       "groupLabel": "S1",
-      "poolId": "S_ALL",
+      "poolId": "S1",
       "title": "S1 第 1 場",
       "court": "A",
       "blockId": "B1",
@@ -299,7 +299,7 @@
       "division": "S",
       "stage": "group",
       "groupLabel": "S1",
-      "poolId": "S_ALL",
+      "poolId": "S1",
       "title": "S1 第 2 場",
       "court": "A",
       "blockId": "B1",
@@ -329,7 +329,7 @@
       "division": "S",
       "stage": "group",
       "groupLabel": "S1",
-      "poolId": "S_ALL",
+      "poolId": "S1",
       "title": "S1 第 3 場",
       "court": "A",
       "blockId": "B1",
@@ -539,7 +539,7 @@
       "division": "S",
       "stage": "group",
       "groupLabel": "S2",
-      "poolId": "S_ALL",
+      "poolId": "S2",
       "title": "S2 第 1 場",
       "court": "A",
       "blockId": "B2",
@@ -569,7 +569,7 @@
       "division": "S",
       "stage": "group",
       "groupLabel": "S2",
-      "poolId": "S_ALL",
+      "poolId": "S2",
       "title": "S2 第 2 場",
       "court": "A",
       "blockId": "B2",
@@ -599,7 +599,7 @@
       "division": "S",
       "stage": "group",
       "groupLabel": "S2",
-      "poolId": "S_ALL",
+      "poolId": "S2",
       "title": "S2 第 3 場",
       "court": "A",
       "blockId": "B2",
@@ -668,7 +668,7 @@
       "division": "S",
       "stage": "group",
       "groupLabel": "S3",
-      "poolId": "S_ALL",
+      "poolId": "S3",
       "title": "S3 第 1 場",
       "court": "D",
       "blockId": "B2",
@@ -698,7 +698,7 @@
       "division": "S",
       "stage": "group",
       "groupLabel": "S3",
-      "poolId": "S_ALL",
+      "poolId": "S3",
       "title": "S3 第 2 場",
       "court": "D",
       "blockId": "B2",
@@ -728,7 +728,7 @@
       "division": "S",
       "stage": "group",
       "groupLabel": "S3",
-      "poolId": "S_ALL",
+      "poolId": "S3",
       "title": "S3 第 3 場",
       "court": "D",
       "blockId": "B2",
@@ -767,15 +767,15 @@
       "bestOf": 3,
       "sideA": {
         "type": "standing",
-        "poolId": "S_ALL",
+        "poolId": "S1",
         "rank": 1,
-        "label": "S組 #1"
+        "label": "S1 #1"
       },
       "sideB": {
         "type": "standing",
-        "poolId": "S_ALL",
-        "rank": 4,
-        "label": "S組 #4"
+        "poolId": "S_WILDCARD",
+        "rank": 1,
+        "label": "剩餘6組 #1"
       },
       "scores": [
         {
@@ -845,15 +845,15 @@
       "bestOf": 3,
       "sideA": {
         "type": "standing",
-        "poolId": "S_ALL",
-        "rank": 2,
-        "label": "S組 #2"
+        "poolId": "S2",
+        "rank": 1,
+        "label": "S2 #1"
       },
       "sideB": {
         "type": "standing",
-        "poolId": "S_ALL",
-        "rank": 3,
-        "label": "S組 #3"
+        "poolId": "S3",
+        "rank": 1,
+        "label": "S3 #1"
       },
       "scores": [
         {

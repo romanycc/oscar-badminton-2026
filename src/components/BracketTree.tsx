@@ -55,10 +55,10 @@ function getQualifyTargetLabel(poolId: string, rank: number): string | null {
     if (rank === 1) return '→ 四強 #2';
     if (rank === 2) return '→ 四強 #1';
   }
-  if (poolId === 'S_ALL') {
-    if (rank === 1 || rank === 4) return '→ 四強 #1';
-    if (rank === 2 || rank === 3) return '→ 四強 #2';
-  }
+  if (poolId === 'S1' && rank === 1) return '直接晉級 → 四強 #1';
+  if (poolId === 'S2' && rank === 1) return '直接晉級 → 四強 #2';
+  if (poolId === 'S3' && rank === 1) return '直接晉級 → 四強 #2';
+  if (poolId === 'S_WILDCARD' && rank === 1) return '剩餘6組晉級 → 四強 #1';
   return null;
 }
 
@@ -275,31 +275,28 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
             onSelectSlot(slot.id);
           }
         }}
-        className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 min-h-[44px] transition cursor-pointer ${
-          isDragOver
-            ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/20 ring-2 ring-emerald-400/40'
-            : canClickAssign
-              ? 'border-dashed border-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/10 hover:bg-emerald-100/70 dark:hover:bg-emerald-500/20'
-              : team
-                ? 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0F17] hover:border-slate-400 dark:hover:border-white/25'
-                : 'border-dashed border-slate-300 dark:border-white/20 bg-slate-50 dark:bg-[#0B0F17]/60 hover:border-slate-400 dark:hover:border-white/35'
-        }`}
+        className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 min-h-[44px] transition cursor-pointer ${isDragOver
+          ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/20 ring-2 ring-emerald-400/40'
+          : canClickAssign
+            ? 'border-dashed border-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/10 hover:bg-emerald-100/70 dark:hover:bg-emerald-500/20'
+            : team
+              ? 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0F17] hover:border-slate-400 dark:hover:border-white/25'
+              : 'border-dashed border-slate-300 dark:border-white/20 bg-slate-50 dark:bg-[#0B0F17]/60 hover:border-slate-400 dark:hover:border-white/35'
+          }`}
       >
         <div className="flex items-center gap-2 min-w-0">
           {team && <GripVertical className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500 cursor-grab" />}
           <span
-            className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-extrabold ${
-              division === 'O'
-                ? 'bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300'
-                : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
-            }`}
+            className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-extrabold ${division === 'O'
+              ? 'bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300'
+              : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
+              }`}
           >
             {slot.id}
           </span>
           <span
-            className={`truncate text-[15px] font-semibold ${
-              team ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500 italic'
-            }`}
+            className={`truncate text-[15px] font-semibold ${team ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500 italic'
+              }`}
           >
             {team ? team.name : '拖曳或點擊填入'}
           </span>
@@ -336,13 +333,12 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
       <div
         key={m.id}
         onClick={() => onOpenScoreModal(m.id)}
-        className={`flex items-center justify-between gap-3 px-4 py-3 transition cursor-pointer ${
-          highlighted
-            ? 'bg-sky-50 dark:bg-sky-500/15'
-            : dimmed
-              ? 'opacity-45 hover:opacity-80'
-              : 'hover:bg-slate-50 dark:hover:bg-white/[0.04]'
-        }`}
+        className={`flex items-center justify-between gap-3 px-4 py-3 transition cursor-pointer ${highlighted
+          ? 'bg-sky-50 dark:bg-sky-500/15'
+          : dimmed
+            ? 'opacity-45 hover:opacity-80'
+            : 'hover:bg-slate-50 dark:hover:bg-white/[0.04]'
+          }`}
       >
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[15px] leading-snug">
@@ -395,11 +391,12 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
     );
   };
 
-  const renderClearStandings = (pool: PoolStandingsResult, qualifyCount: number) => {
-    const visibleRows = pool.rows.filter(
-      (r) => r.played > 0 || r.teamId !== null || pool.poolId !== 'S_ALL'
-    );
-    const rowsToShow = visibleRows.length > 0 ? visibleRows : pool.rows.slice(0, 6);
+  const renderClearStandings = (
+    pool: PoolStandingsResult,
+    qualifyCount: number,
+    cutoffText?: string
+  ) => {
+    const rowsToShow = pool.rows;
 
     return (
       <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131A26] overflow-hidden shadow-sm dark:shadow-none">
@@ -409,8 +406,10 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
               {pool.title}
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              已完賽 {pool.completedMatches} / {pool.totalMatches} 場・取前 {qualifyCount}{' '}
-              名晉級四強
+              已完賽 {pool.completedMatches} / {pool.totalMatches} 場・
+              {pool.poolId === 'S_WILDCARD'
+                ? '剩餘 6 組取分數最高 1 組晉級'
+                : `取前 ${qualifyCount} 名晉級四強`}
             </div>
           </div>
 
@@ -448,22 +447,20 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
               <React.Fragment key={row.slotId}>
                 <div
                   onClick={() => onSelectSlot(row.slotId)}
-                  className={`px-3.5 py-3 border-b border-slate-100 dark:border-white/[0.06] last:border-b-0 cursor-pointer transition ${
-                    isSel
-                      ? 'bg-sky-50 dark:bg-sky-500/15'
-                      : qualifies
-                        ? 'bg-slate-50/60 dark:bg-white/[0.03] hover:bg-slate-100/70 dark:hover:bg-white/[0.06]'
-                        : 'hover:bg-slate-50 dark:hover:bg-white/[0.03]'
-                  }`}
+                  className={`px-3.5 py-3 border-b border-slate-100 dark:border-white/[0.06] last:border-b-0 cursor-pointer transition ${isSel
+                    ? 'bg-sky-50 dark:bg-sky-500/15'
+                    : qualifies
+                      ? 'bg-slate-50/60 dark:bg-white/[0.03] hover:bg-slate-100/70 dark:hover:bg-white/[0.06]'
+                      : 'hover:bg-slate-50 dark:hover:bg-white/[0.03]'
+                    }`}
                 >
                   <div className="grid grid-cols-[40px_1fr_54px_46px_54px] items-center gap-1">
                     <div className="flex justify-center">
                       <span
-                        className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-black ${
-                          qualifies
-                            ? 'bg-emerald-500 text-white dark:text-slate-950 shadow-[0_0_10px_rgba(16,185,129,0.55)] ring-2 ring-emerald-400/40'
-                            : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400'
-                        }`}
+                        className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-black ${qualifies
+                          ? 'bg-emerald-500 text-white dark:text-slate-950 shadow-[0_0_10px_rgba(16,185,129,0.55)] ring-2 ring-emerald-400/40'
+                          : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400'
+                          }`}
                       >
                         {row.rank}
                       </span>
@@ -491,13 +488,12 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                     </div>
 
                     <div
-                      className={`text-center font-mono text-sm font-bold ${
-                        row.pointDiff > 0
-                          ? 'text-emerald-700 dark:text-emerald-400'
-                          : row.pointDiff < 0
-                            ? 'text-rose-600 dark:text-rose-400'
-                            : 'text-slate-500 dark:text-slate-400'
-                      }`}
+                      className={`text-center font-mono text-sm font-bold ${row.pointDiff > 0
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : row.pointDiff < 0
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : 'text-slate-500 dark:text-slate-400'
+                        }`}
                     >
                       {row.pointDiff > 0 ? `+${row.pointDiff}` : row.pointDiff}
                     </div>
@@ -515,11 +511,11 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                           onClickPlayoff={
                             row.needsPlayoff && row.playoffTieKey && row.playoffCandidates && isAdmin
                               ? () =>
-                                  onOpenPlayoffModal({
-                                    poolId: pool.poolId,
-                                    tieKey: row.playoffTieKey!,
-                                    slotIds: row.playoffCandidates!,
-                                  })
+                                onOpenPlayoffModal({
+                                  poolId: pool.poolId,
+                                  tieKey: row.playoffTieKey!,
+                                  slotIds: row.playoffCandidates!,
+                                })
                               : undefined
                           }
                         />
@@ -541,7 +537,7 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                 {showCutoffAfter && (
                   <div className="flex items-center gap-2 px-3.5 py-1.5 bg-slate-100/80 dark:bg-white/[0.03] border-y border-dashed border-slate-300 dark:border-white/20">
                     <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-                      ▲ 以上前 {qualifyCount} 名晉級四強
+                      {cutoffText ?? `▲ 以上前 ${qualifyCount} 名晉級四強`}
                     </span>
                   </div>
                 )}
@@ -583,13 +579,12 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
               onSelectSlot(side.slotId);
             }
           }}
-          className={`rounded-xl border px-3.5 py-3 transition ${
-            isWinner
-              ? 'border-emerald-300 dark:border-emerald-400/40 bg-emerald-50/70 dark:bg-emerald-500/10'
-              : selectedSlotId && side.slotId === selectedSlotId
-                ? 'border-sky-400 bg-sky-50 dark:bg-sky-500/15'
-                : 'border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#0B0F17]'
-          }`}
+          className={`rounded-xl border px-3.5 py-3 transition ${isWinner
+            ? 'border-emerald-300 dark:border-emerald-400/40 bg-emerald-50/70 dark:bg-emerald-500/10'
+            : selectedSlotId && side.slotId === selectedSlotId
+              ? 'border-sky-400 bg-sky-50 dark:bg-sky-500/15'
+              : 'border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#0B0F17]'
+            }`}
         >
           <div className="flex items-center justify-between gap-2.5">
             <div className="min-w-0">
@@ -606,22 +601,20 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                 </div>
               )}
               <div
-                className={`text-base font-extrabold break-words ${
-                  side.isResolved
-                    ? 'text-slate-900 dark:text-white'
-                    : 'text-slate-700 dark:text-slate-300 font-bold'
-                }`}
+                className={`text-base font-extrabold break-words ${side.isResolved
+                  ? 'text-slate-900 dark:text-white'
+                  : 'text-slate-700 dark:text-slate-300 font-bold'
+                  }`}
               >
                 {primaryText}
               </div>
             </div>
 
             <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-mono text-xl font-black ${
-                isWinner
-                  ? 'bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950'
-                  : 'bg-white dark:bg-[#1A2332] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-white/10'
-              }`}
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-mono text-xl font-black ${isWinner
+                ? 'bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950'
+                : 'bg-white dark:bg-[#1A2332] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-white/10'
+                }`}
             >
               {rm.isComplete || setsWon > 0 ? setsWon : '-'}
             </div>
@@ -637,16 +630,16 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                 compact
                 onClickPlayoff={
                   side.needsPlayoff &&
-                  side.standingRow?.playoffTieKey &&
-                  side.standingRow?.playoffCandidates &&
-                  side.ref.poolId &&
-                  isAdmin
+                    side.standingRow?.playoffTieKey &&
+                    side.standingRow?.playoffCandidates &&
+                    side.ref.poolId &&
+                    isAdmin
                     ? () =>
-                        onOpenPlayoffModal({
-                          poolId: side.ref.poolId!,
-                          tieKey: side.standingRow!.playoffTieKey!,
-                          slotIds: side.standingRow!.playoffCandidates!,
-                        })
+                      onOpenPlayoffModal({
+                        poolId: side.ref.poolId!,
+                        tieKey: side.standingRow!.playoffTieKey!,
+                        slotIds: side.standingRow!.playoffCandidates!,
+                      })
                     : undefined
                 }
               />
@@ -662,13 +655,12 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
       <div
         ref={cardRef}
         onClick={() => onOpenScoreModal(m.id)}
-        className={`rounded-2xl border p-4 transition cursor-pointer shadow-sm dark:shadow-none ${cardFrame} ${
-          highlighted
-            ? 'ring-2 ring-sky-400'
-            : dimmed
-              ? 'opacity-45'
-              : 'hover:border-slate-300 dark:hover:border-white/25'
-        }`}
+        className={`rounded-2xl border p-4 transition cursor-pointer shadow-sm dark:shadow-none ${cardFrame} ${highlighted
+          ? 'ring-2 ring-sky-400'
+          : dimmed
+            ? 'opacity-45'
+            : 'hover:border-slate-300 dark:hover:border-white/25'
+          }`}
       >
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-1.5 min-w-0">
@@ -696,13 +688,12 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
             return (
               <div
                 key={gIdx}
-                className={`rounded-xl border px-2 py-2 text-center text-xs ${
-                  skipped
-                    ? 'border-dashed border-slate-200 dark:border-white/10 bg-slate-50/60 dark:bg-[#0B0F17]/50 text-slate-400 dark:text-slate-500'
-                    : hasVal
-                      ? 'border-slate-300 dark:border-white/15 bg-slate-900 dark:bg-[#1A2332] text-white'
-                      : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0B0F17] text-slate-500 dark:text-slate-400'
-                }`}
+                className={`rounded-xl border px-2 py-2 text-center text-xs ${skipped
+                  ? 'border-dashed border-slate-200 dark:border-white/10 bg-slate-50/60 dark:bg-[#0B0F17]/50 text-slate-400 dark:text-slate-500'
+                  : hasVal
+                    ? 'border-slate-300 dark:border-white/15 bg-slate-900 dark:bg-[#1A2332] text-white'
+                    : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0B0F17] text-slate-500 dark:text-slate-400'
+                  }`}
               >
                 <div className="text-[11px] opacity-80">G{gIdx + 1}</div>
                 <div className="mt-0.5 font-mono text-sm font-extrabold">
@@ -750,8 +741,8 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
             ref={
               attachDesktopRefs
                 ? (el) => {
-                    blockCardRefs.current[blockLabel] = el;
-                  }
+                  blockCardRefs.current[blockLabel] = el;
+                }
                 : undefined
             }
             className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131A26] overflow-hidden shadow-sm dark:shadow-none"
@@ -763,10 +754,10 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
               <span className="text-xs font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">
                 {blockMatches[0]
                   ? `場地 ${blockMatches[0].match.court} · ${formatTimeRange(
-                      data.startTime,
-                      blockMatches[0].match.startOffsetMin,
-                      blockLabel === 'S2' || blockLabel === 'S3' ? 40 : 30
-                    )}`
+                    data.startTime,
+                    blockMatches[0].match.startOffsetMin,
+                    blockLabel === 'S2' || blockLabel === 'S3' ? 40 : 30
+                  )}`
                   : ''}
               </span>
             </div>
@@ -793,7 +784,91 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
           {renderClearStandings(resolved.standingsByPool['O2'], 2)}
         </div>
       ) : (
-        <div className="pt-1">{renderClearStandings(resolved.standingsByPool['S_ALL'], 4)}</div>
+        <div className="space-y-3 pt-1">
+          {/* Direct 3 Qualifiers Summary (S1 #1, S2 #1, S3 #1) */}
+          <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131A26] overflow-hidden shadow-sm dark:shadow-none">
+            <div className="px-4 py-3 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]">
+              <div className="text-base font-extrabold text-slate-900 dark:text-white">
+                直接晉級四強（S1 / S2 / S3 第一名，共 3 組）
+              </div>
+              <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                各組第 1 名直接晉級四強
+              </div>
+            </div>
+            <div className="divide-y divide-slate-100 dark:divide-white/[0.06]">
+              {resolved.sDirectQualifiers.map((q) => {
+                const row = q.row;
+                const displayName = row && row.teamId ? row.teamName : '';
+                return (
+                  <div
+                    key={q.poolId}
+                    onClick={() => row && onSelectSlot(row.slotId)}
+                    className={`flex items-center justify-between gap-2 px-4 py-3 ${
+                      row ? 'cursor-pointer hover:bg-slate-50 dark:hover:bg-white/[0.03]' : ''
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${
+                          q.isComplete
+                            ? 'bg-emerald-500 text-white dark:text-slate-950 shadow-[0_0_10px_rgba(16,185,129,0.55)] ring-2 ring-emerald-400/40'
+                            : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400'
+                        }`}
+                      >
+                        1
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-xs font-extrabold text-slate-500 dark:text-slate-400 shrink-0">
+                            {q.label}
+                            {row ? ` (${row.slotId})` : ''}
+                          </span>
+                          <span className="truncate text-[15px] font-bold text-slate-900 dark:text-white">
+                            {row ? displayName || row.slotId : '—'}
+                          </span>
+                        </div>
+                        {row && row.ruleCode !== 'PENDING' && (
+                          <div className="mt-1">
+                            <RuleBadge
+                              ruleCode={row.ruleCode}
+                              ruleBadge={row.ruleBadge}
+                              ruleDetail={row.ruleDetail}
+                              standingRow={row}
+                              compact
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {row && (
+                      <div className="shrink-0 text-right font-mono text-xs text-slate-600 dark:text-slate-400">
+                        <div className="font-extrabold text-slate-900 dark:text-white">
+                          {row.points} 分
+                        </div>
+                        <div>
+                          {row.wins}勝{row.losses}負 ({row.pointDiff > 0 ? `+${row.pointDiff}` : row.pointDiff})
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Wildcard Remaining 6 Teams Standings (Top 1 qualifies) */}
+          {renderClearStandings(
+            resolved.standingsByPool['S_WILDCARD'],
+            1,
+            '▲ 以上第 1 名（剩餘 6 組最高分）晉級四強'
+          )}
+
+          {/* Individual S1, S2, S3 Group Standings */}
+          {renderClearStandings(resolved.standingsByPool['S1'], 1, '▲ 以上第 1 名直接晉級四強')}
+          {renderClearStandings(resolved.standingsByPool['S2'], 1, '▲ 以上第 1 名直接晉級四強')}
+          {renderClearStandings(resolved.standingsByPool['S3'], 1, '▲ 以上第 1 名直接晉級四強')}
+        </div>
       )}
     </div>
   );
@@ -828,18 +903,17 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span
-            className={`rounded-xl px-3 py-1 text-sm font-black ${
-              division === 'O'
-                ? 'bg-sky-100 text-sky-800 border border-sky-200 dark:bg-sky-500/20 dark:text-sky-300 dark:border-sky-400/30'
-                : 'bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-400/30'
-            }`}
+            className={`rounded-xl px-3 py-1 text-sm font-black ${division === 'O'
+              ? 'bg-sky-100 text-sky-800 border border-sky-200 dark:bg-sky-500/20 dark:text-sky-300 dark:border-sky-400/30'
+              : 'bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-400/30'
+              }`}
           >
             {division} 組
           </span>
           <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
             {division === 'O'
               ? 'O1 / O2 小組循環 → 四強 → 冠軍賽'
-              : 'S1 / S2 / S3 綜合積分 → 前四強 → 冠軍賽'}
+              : 'S1 / S2 / S3 各取第 1 ＋ 剩餘 6 組取 1 → 四強 → 冠軍賽'}
           </h2>
         </div>
 
@@ -856,11 +930,10 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
               key={item.id}
               type="button"
               onClick={() => setMobileStage(item.id)}
-              className={`rounded-lg px-3 py-2 text-sm font-bold transition ${
-                mobileStage === item.id
-                  ? 'bg-slate-900 dark:bg-white/12 text-white'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }`}
+              className={`rounded-lg px-3 py-2 text-sm font-bold transition ${mobileStage === item.id
+                ? 'bg-slate-900 dark:bg-white/12 text-white'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
             >
               {item.label}
             </button>

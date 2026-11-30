@@ -25,7 +25,7 @@ import { ScoreModal } from './components/ScoreModal';
 import { PlayoffModal } from './components/PlayoffModal';
 import { AdminPanel } from './components/AdminPanel';
 
-const THEME_STORAGE_KEY = 'oscar_badminton_2026_theme_v1';
+const THEME_STORAGE_KEY = 'oscar_badminton_2026_theme_v2';
 
 function buildDemoScenario(): TournamentData {
   const demo = createDefaultTournament();
@@ -97,9 +97,9 @@ function buildDemoScenario(): TournamentData {
 
 export function App() {
   const [isDark, setIsDark] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
+    if (typeof window === 'undefined') return false;
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    return saved ? saved === 'dark' : true;
+    return saved ? saved === 'dark' : false;
   });
 
   useEffect(() => {

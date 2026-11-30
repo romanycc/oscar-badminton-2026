@@ -1,43 +1,88 @@
 import {
+  MatchDefinition,
   ParticipantRef,
   PoolStandingsResult,
   ResolvedMatch,
   ResolvedSide,
+  TeamStandingRow,
   TournamentData,
 } from '../types/tournament';
-import { computePoolStandings, evaluateMatchOutcome } from './tiebreaker';
+import { computePoolStandings, evaluateMatchOutcome, RawSlotStats } from './tiebreaker';
+
+export interface DirectQualifierSummary {
+  poolId: 'S1' | 'S2' | 'S3';
+  label: string;
+  isComplete: boolean;
+  row: TeamStandingRow | null;
+}
 
 export interface ResolvedTournament {
   standingsByPool: Record<string, PoolStandingsResult>;
+  sDirectQualifiers: DirectQualifierSummary[];
   matchesById: Record<string, ResolvedMatch>;
   resolvedMatches: ResolvedMatch[];
 }
 
-const POOL_META: Record<string, { division: 'O' | 'S'; title: string }> = {
+const GROUP_POOL_META: Record<string, { division: 'O' | 'S'; title: string }> = {
   O1: { division: 'O', title: 'O1 小組積分榜' },
   O2: { division: 'O', title: 'O2 小組積分榜' },
-  S_ALL: { division: 'S', title: 'S組 綜合積分榜（取前四強）' },
+  S1: { division: 'S', title: 'S1 小組積分榜' },
+  S2: { division: 'S', title: 'S2 小組積分榜' },
+  S3: { division: 'S', title: 'S3 小組積分榜' },
 };
+
+/**
+ * Seamlessly normalizes legacy S-group semifinal refs (S_ALL #1/#2/#3/#4)
+ * to the official rule: S1 #1 vs S_WILDCARD #1, and S2 #1 vs S3 #1.
+ */
+function normalizeMatchRef(m: MatchDefinition): MatchDefinition {
+  if (m.id === 'S-SF1' && m.sideA.poolId === 'S_ALL') {
+    return {
+      ...m,
+      sideA: { type: 'standing', poolId: 'S1', rank: 1, label: 'S1 #1' },
+      sideB: { type: 'standing', poolId: 'S_WILDCARD', rank: 1, label: '剩餘6組 #1' },
+    };
+  }
+  if (m.id === 'S-SF2' && m.sideA.poolId === 'S_ALL') {
+    return {
+      ...m,
+      sideA: { type: 'standing', poolId: 'S2', rank: 1, label: 'S2 #1' },
+      sideB: { type: 'standing', poolId: 'S3', rank: 1, label: 'S3 #1' },
+    };
+  }
+  return m;
+}
 
 export function resolveTournament(data: TournamentData): ResolvedTournament {
   const teamById = new Map(data.teams.map((t) => [t.id, t]));
 
-  // 1. Compute standings for each pool
-  const poolSlotMap: Record<string, string[]> = { O1: [], O2: [], S_ALL: [] };
+  // 1. Group slots by blockLabel ('O1', 'O2', 'S1', 'S2', 'S3')
+  const poolSlotMap: Record<string, string[]> = {
+    O1: [],
+    O2: [],
+    S1: [],
+    S2: [],
+    S3: [],
+  };
   for (const slot of data.slots) {
-    if (!poolSlotMap[slot.poolId]) poolSlotMap[slot.poolId] = [];
-    poolSlotMap[slot.poolId].push(slot.id);
+    const key = slot.blockLabel;
+    if (!poolSlotMap[key]) poolSlotMap[key] = [];
+    poolSlotMap[key].push(slot.id);
   }
 
+  // Compute standings for O1, O2, S1, S2, S3 independently using each group's own 3 matches
   const standingsByPool: Record<string, PoolStandingsResult> = {};
   for (const [poolId, slotIds] of Object.entries(poolSlotMap)) {
-    const meta = POOL_META[poolId] ?? { division: 'S', title: poolId };
+    const meta = GROUP_POOL_META[poolId] ?? { division: 'S', title: poolId };
+    const ownMatches = data.matches.filter(
+      (m) => m.stage === 'group' && m.groupLabel === poolId
+    );
     standingsByPool[poolId] = computePoolStandings({
       poolId,
       division: meta.division,
       title: meta.title,
       slotIds,
-      matches: data.matches,
+      matches: ownMatches,
       teams: data.teams,
       slotAssignments: data.slotAssignments,
       config: data.config,
@@ -45,9 +90,75 @@ export function resolveTournament(data: TournamentData): ResolvedTournament {
     });
   }
 
-  // 2. Resolve matches in dependency order: group -> semifinal -> final & third_place
+  // 2. S-group Direct Qualifiers (S1 #1, S2 #1, S3 #1) + Remaining 6 Wildcard Pool (S_WILDCARD)
+  const sPools = (['S1', 'S2', 'S3'] as const).map((pid) => standingsByPool[pid]);
+
+  const sDirectQualifiers: DirectQualifierSummary[] = (['S1', 'S2', 'S3'] as const).map(
+    (pid) => {
+      const pool = standingsByPool[pid];
+      return {
+        poolId: pid,
+        label: `${pid} #1`,
+        isComplete: pool.isComplete && !pool.rows[0]?.needsPlayoff,
+        row: pool.completedMatches > 0 ? pool.rows[0] ?? null : null,
+      };
+    }
+  );
+
+  // Gather the 6 remaining teams (rank 2 & rank 3 from S1, S2, S3) with their own group stats
+  const remainingSlotIds: string[] = [];
+  const remainingPrecomputed: Record<string, RawSlotStats> = {};
+  for (const pool of sPools) {
+    const nonWinners = pool.rows.slice(1); // rank #2 and #3 in each 3-team group
+    for (const row of nonWinners) {
+      remainingSlotIds.push(row.slotId);
+      remainingPrecomputed[row.slotId] = {
+        slotId: row.slotId,
+        played: row.played,
+        wins: row.wins,
+        losses: row.losses,
+        points: row.points,
+        setsWon: row.setsWon,
+        setsLost: row.setsLost,
+        setDiff: row.setDiff,
+        pointsWon: row.pointsWon,
+        pointsLost: row.pointsLost,
+        pointDiff: row.pointDiff,
+      };
+    }
+  }
+
+  const sTotalMatches = sPools.reduce((sum, p) => sum + p.totalMatches, 0);
+  const sCompletedMatches = sPools.reduce((sum, p) => sum + p.completedMatches, 0);
+  const sAllGroupsDone =
+    sPools.every((p) => p.isComplete && p.pendingPlayoffs.length === 0);
+
+  standingsByPool['S_WILDCARD'] = computePoolStandings({
+    poolId: 'S_WILDCARD',
+    division: 'S',
+    title: '剩餘 6 組擇優榜（取分數最高 1 組晉級）',
+    slotIds: remainingSlotIds,
+    matches: [],
+    teams: data.teams,
+    slotAssignments: data.slotAssignments,
+    config: data.config,
+    playoffs: data.playoffs,
+    precomputedStats: remainingPrecomputed,
+    crossGroupMode: true,
+    matchCountOverride: {
+      total: sTotalMatches,
+      completed: sCompletedMatches,
+      isComplete: sAllGroupsDone,
+    },
+  });
+
+  // 3. Resolve matches in dependency order: group -> semifinal -> final
+  const normalizedMatches = data.matches
+    .filter((m) => m.stage !== 'third_place')
+    .map(normalizeMatchRef);
+
   const stageOrder = { group: 0, semifinal: 1, final: 2, third_place: 2 };
-  const orderedMatches = [...data.matches].sort(
+  const orderedMatches = [...normalizedMatches].sort(
     (a, b) => stageOrder[a.stage] - stageOrder[b.stage]
   );
 
@@ -160,7 +271,7 @@ export function resolveTournament(data: TournamentData): ResolvedTournament {
         ruleDetail:
           ref.type === 'match_winner'
             ? `於 ${src.match.title} 以局數 ${scoreSummary} 獲勝晉級冠軍賽。`
-            : `於 ${src.match.title} 局數 ${scoreSummary} 進入季軍賽。`,
+            : `於 ${src.match.title} 局數 ${scoreSummary}。`,
         needsPlayoff: false,
       };
     }
@@ -194,10 +305,11 @@ export function resolveTournament(data: TournamentData): ResolvedTournament {
     };
   }
 
-  const resolvedMatches = data.matches.map((m) => matchesById[m.id]);
+  const resolvedMatches = normalizedMatches.map((m) => matchesById[m.id]);
 
   return {
     standingsByPool,
+    sDirectQualifiers,
     matchesById,
     resolvedMatches,
   };

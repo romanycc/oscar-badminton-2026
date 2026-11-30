@@ -16,14 +16,12 @@ export interface TeamScheduleItem {
   bestOfLabel: string;
 }
 
-/**
- * Formats HH:mm + offset minutes -> "HH:mm"
- */
 export function formatClockTime(startTime: string, offsetMin: number): string {
   const [hStr, mStr] = startTime.split(':');
   const baseH = parseInt(hStr ?? '9', 10);
   const baseM = parseInt(mStr ?? '0', 10);
-  const total = (Number.isNaN(baseH) ? 9 : baseH) * 60 + (Number.isNaN(baseM) ? 0 : baseM) + offsetMin;
+  const total =
+    (Number.isNaN(baseH) ? 9 : baseH) * 60 + (Number.isNaN(baseM) ? 0 : baseM) + offsetMin;
   const hh = Math.floor(total / 60) % 24;
   const mm = total % 60;
   return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
@@ -48,10 +46,6 @@ function formatScores(rm: ResolvedMatch): string | undefined {
   return valid.map((s) => `${s.a}-${s.b}`).join(' / ');
 }
 
-/**
- * Builds the chronological match schedule for a selected slotId (or teamId),
- * including both confirmed matches and potential advancement paths.
- */
 export function buildScheduleForSlot(
   slotId: string,
   data: TournamentData,
@@ -61,7 +55,9 @@ export function buildScheduleForSlot(
   if (!slot) return [];
 
   const items: TeamScheduleItem[] = [];
-  const pool = resolved.standingsByPool[slot.poolId];
+  const ownPoolId = slot.blockLabel; // 'O1' | 'O2' | 'S1' | 'S2' | 'S3'
+  const ownPool = resolved.standingsByPool[ownPoolId];
+  const wildcardPool = resolved.standingsByPool['S_WILDCARD'];
 
   for (const rm of resolved.resolvedMatches) {
     const m = rm.match;
@@ -95,18 +91,23 @@ export function buildScheduleForSlot(
       continue;
     }
 
-    // Conditional upcoming matches (only if the match hasn't locked both slots yet)
+    // Conditional upcoming semifinal
     if (m.stage === 'semifinal') {
-      const couldBeA =
-        !rm.sideA.isResolved &&
-        m.sideA.type === 'standing' &&
-        m.sideA.poolId === slot.poolId;
-      const couldBeB =
-        !rm.sideB.isResolved &&
-        m.sideB.type === 'standing' &&
-        m.sideB.poolId === slot.poolId;
+      const matchesRef = (side: ResolvedMatch['sideA']) => {
+        if (side.isResolved || side.ref.type !== 'standing') return false;
+        if (side.ref.poolId === ownPoolId) {
+          return !ownPool || !ownPool.isComplete || ownPool.pendingPlayoffs.length > 0;
+        }
+        if (side.ref.poolId === 'S_WILDCARD' && slot.division === 'S') {
+          return !wildcardPool || !wildcardPool.isComplete || wildcardPool.pendingPlayoffs.length > 0;
+        }
+        return false;
+      };
 
-      if ((couldBeA || couldBeB) && (!pool || !pool.isComplete || pool.pendingPlayoffs.length > 0)) {
+      const couldBeA = matchesRef(rm.sideA);
+      const couldBeB = matchesRef(rm.sideB);
+
+      if (couldBeA || couldBeB) {
         const rankLabel = couldBeA ? m.sideA.label : m.sideB.label;
         const otherLabel = couldBeA ? rm.sideB.displayName : rm.sideA.displayName;
         items.push({
@@ -117,19 +118,19 @@ export function buildScheduleForSlot(
           timeRange,
           startOffsetMin: m.startOffsetMin,
           status: 'conditional',
-          conditionNote: `若小組賽排名取得 ${rankLabel}`,
+          conditionNote: `若取得 ${rankLabel}`,
           opponentName: otherLabel,
           bestOfLabel,
         });
       }
     } else if (m.stage === 'final') {
-      // Check if this slot is in either feeder semifinal (or potentially still alive in division)
       const sfIds = [m.sideA.matchId, m.sideB.matchId].filter(Boolean) as string[];
       const inFeederConfirmed = sfIds.some((sfId) => {
         const sf = resolved.matchesById[sfId];
         return sf && !sf.isComplete && (sf.sideA.slotId === slotId || sf.sideB.slotId === slotId);
       });
-      const poolStillOpen = !pool || !pool.isComplete;
+      const poolStillOpen =
+        !ownPool || !ownPool.isComplete || (slot.division === 'S' && (!wildcardPool || !wildcardPool.isComplete));
 
       if ((inFeederConfirmed || poolStillOpen) && (!rm.sideA.isResolved || !rm.sideB.isResolved)) {
         items.push({
