@@ -403,7 +403,7 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
       const seedRow = seedsPool.rows.find((r) => r.slotId === slotId);
       if (seedRow) {
         const sf = seedRow.rank === 1 || seedRow.rank === 4 ? '四強 #1' : '四強 #2';
-        return `${isWildcard ? '外卡' : '直接'}種子 #${seedRow.rank} → ${sf}`;
+        return `${isWildcard ? '外卡・' : ''}晉級四組積分第 ${seedRow.rank} → ${sf}`;
       }
     }
     return isWildcard ? '剩餘6組晉級四強' : '直接晉級四強';
@@ -905,9 +905,16 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
         {(mobileStage === 'all' || mobileStage === 'knockout') && (
           <div className="space-y-6">
             <div className="space-y-4">
-              <h3 className="text-sm font-extrabold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
-                STEP 2 · 四強賽 BO3（15分）
-              </h3>
+              <div>
+                <h3 className="text-sm font-extrabold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
+                  STEP 2 · 四強賽 BO3（15分）
+                </h3>
+                {division === 'S' && (
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    晉級四組依積分對戰：第 1 vs 第 4、第 2 vs 第 3
+                  </p>
+                )}
+              </div>
               {renderKnockoutCard(sf1, 'semi')}
               {renderKnockoutCard(sf2, 'semi')}
             </div>
@@ -968,9 +975,16 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
           <div className="relative z-10">{renderGroupStage(true)}</div>
 
           <div className="relative z-10 space-y-4">
-            <h3 className="text-sm font-extrabold tracking-wider text-slate-500 dark:text-slate-400 uppercase h-6 flex items-center">
-              STEP 2 · 四強賽 BO3（15分）
-            </h3>
+            <div className="h-6 flex items-center justify-between gap-2">
+              <h3 className="text-sm font-extrabold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
+                STEP 2 · 四強賽 BO3（15分）
+              </h3>
+              {division === 'S' && (
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  積分 1v4・2v3
+                </span>
+              )}
+            </div>
             <div className="space-y-6">
               {renderKnockoutCard(sf1, 'semi', sf1Ref)}
               {renderKnockoutCard(sf2, 'semi', sf2Ref)}

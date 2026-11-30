@@ -36,18 +36,18 @@ const GROUP_POOL_META: Record<string, { division: 'O' | 'S'; title: string }> = 
  * where Top 4 = S1 #1, S2 #1, S3 #1 + best 1 of remaining 6 (S_WILDCARD #1).
  */
 function normalizeMatchRef(m: MatchDefinition): MatchDefinition {
-  if (m.id === 'S-SF1' && m.sideA.poolId !== 'S_SEEDS') {
+  if (m.id === 'S-SF1') {
     return {
       ...m,
-      sideA: { type: 'standing', poolId: 'S_SEEDS', rank: 1, label: 'S組種子 #1' },
-      sideB: { type: 'standing', poolId: 'S_SEEDS', rank: 4, label: 'S組種子 #4' },
+      sideA: { type: 'standing', poolId: 'S_SEEDS', rank: 1, label: '晉級四組積分第 1' },
+      sideB: { type: 'standing', poolId: 'S_SEEDS', rank: 4, label: '晉級四組積分第 4' },
     };
   }
-  if (m.id === 'S-SF2' && m.sideA.poolId !== 'S_SEEDS') {
+  if (m.id === 'S-SF2') {
     return {
       ...m,
-      sideA: { type: 'standing', poolId: 'S_SEEDS', rank: 2, label: 'S組種子 #2' },
-      sideB: { type: 'standing', poolId: 'S_SEEDS', rank: 3, label: 'S組種子 #3' },
+      sideA: { type: 'standing', poolId: 'S_SEEDS', rank: 2, label: '晉級四組積分第 2' },
+      sideB: { type: 'standing', poolId: 'S_SEEDS', rank: 3, label: '晉級四組積分第 3' },
     };
   }
   return m;
