@@ -1,5 +1,6 @@
 import { TournamentData } from '../types/tournament';
 import { createDefaultTournament } from '../data/defaultTournament';
+import { normalizeTournamentData } from '../engine/bracketResolver';
 
 const DRAFT_STORAGE_KEY = 'oscar_badminton_2026_draft_v1';
 const GH_CONFIG_STORAGE_KEY = 'oscar_badminton_2026_gh_config_v1';
@@ -59,7 +60,7 @@ export function loadLocalDraft(): TournamentData | null {
     if (!parsed || !Array.isArray(parsed.matches) || !Array.isArray(parsed.slots)) {
       return null;
     }
-    return parsed;
+    return normalizeTournamentData(parsed);
   } catch {
     return null;
   }
@@ -88,7 +89,7 @@ export async function fetchPublishedTournament(): Promise<TournamentData> {
     if (res.ok) {
       const parsed = (await res.json()) as TournamentData;
       if (parsed && Array.isArray(parsed.matches) && Array.isArray(parsed.slots)) {
-        return parsed;
+        return normalizeTournamentData(parsed);
       }
     }
   } catch {
@@ -159,10 +160,10 @@ export async function publishToGitHub(
   }
 
   // 2. Commit updated JSON
-  const updatedData: TournamentData = {
+  const updatedData: TournamentData = normalizeTournamentData({
     ...data,
     updatedAt: new Date().toISOString(),
-  };
+  });
   const contentBase64 = utf8ToBase64(JSON.stringify(updatedData, null, 2) + '\n');
 
   const putRes = await fetch(apiUrl, {

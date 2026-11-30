@@ -228,20 +228,20 @@ describe('Tie-breaker & Bracket Resolution Engine', () => {
       data.slotAssignments[sid] = `team-s${i + 1}`;
     });
 
-    // S1: S1-A (2W), S1-B (1W, +5), S1-C (0W)
-    setMatchScores(data, 'S1-M1', [{ a: 21, b: 19 }]); // A beats B (+2/-2)
-    setMatchScores(data, 'S1-M2', [{ a: 21, b: 14 }]); // B beats C (+7/-7) -> B = +5
-    setMatchScores(data, 'S1-M3', [{ a: 15, b: 21 }]); // C loses to A
+    // S1 (within-group round-robin): S1-A (2W, +8), S1-B (1W, +5), S1-C (0W, -13)
+    setMatchScores(data, 'S1-M1', [{ a: 21, b: 19 }]); // S1-A > S1-B (+2/-2)
+    setMatchScores(data, 'S1-M2', [{ a: 21, b: 14 }]); // S1-B > S1-C (+7/-7) -> S1-B = +5
+    setMatchScores(data, 'S1-M3', [{ a: 15, b: 21 }]); // S1-C < S1-A (-6/+6) -> S1-A = +8
 
-    // S2: S2-A wins 21-10 (+11), S2-B wins 21-12 (+9), S2-C loses 15-21 (-6)
-    setMatchScores(data, 'S2-M1', [{ a: 21, b: 10 }]);
-    setMatchScores(data, 'S2-M2', [{ a: 21, b: 12 }]);
-    setMatchScores(data, 'S2-M3', [{ a: 15, b: 21 }]);
+    // S2 (within-group round-robin): S2-A (2W, +15), S2-B (1W, +9), S2-C (0W, -24)
+    setMatchScores(data, 'S2-M1', [{ a: 21, b: 18 }]); // S2-A > S2-B (+3/-3)
+    setMatchScores(data, 'S2-M2', [{ a: 21, b: 9 }]);  // S2-B > S2-C (+12/-12) -> S2-B = +9
+    setMatchScores(data, 'S2-M3', [{ a: 9, b: 21 }]);  // S2-C < S2-A (-12/+12) -> S2-A = +15
 
-    // S3: S3-A wins 21-8 (+13), S3-B loses 16-21 (-5), S3-C loses 14-21 (-7)
-    setMatchScores(data, 'S3-M1', [{ a: 21, b: 8 }]);
-    setMatchScores(data, 'S3-M2', [{ a: 16, b: 21 }]);
-    setMatchScores(data, 'S3-M3', [{ a: 14, b: 21 }]);
+    // S3 (within-group 3-way tie!): S3-A (+10), S3-B (-4), S3-C (-6) -> S3-A wins by point diff
+    setMatchScores(data, 'S3-M1', [{ a: 21, b: 10 }]); // S3-A > S3-B (+11/-11)
+    setMatchScores(data, 'S3-M2', [{ a: 21, b: 14 }]); // S3-B > S3-C (+7/-7) -> S3-B = -4
+    setMatchScores(data, 'S3-M3', [{ a: 21, b: 20 }]); // S3-C > S3-A (+1/-1) -> S3-A = +10, S3-C = -6
 
     const resolved = resolveTournament(data);
 
@@ -252,27 +252,27 @@ describe('Tie-breaker & Bracket Resolution Engine', () => {
       'S3-A',
     ]);
 
-    // Remaining 6 pool should contain 6 slots (excluding S1-A, S2-A, S3-A)
+    // Remaining 6 pool excludes S1-A, S2-A, S3-A
     const wc = resolved.standingsByPool['S_WILDCARD'];
     expect(wc.rows.length).toBe(6);
     expect(wc.rows.some((r) => ['S1-A', 'S2-A', 'S3-A'].includes(r.slotId))).toBe(false);
-    // S2-B (1W, +9) beats S1-B (1W, +5) for the #1 wildcard spot!
+    // S2-B (1W, +9) beats S1-B (1W, +5), S3-B (1W, -4), S3-C (1W, -6) for the #1 wildcard spot!
     expect(wc.rows[0].slotId).toBe('S2-B');
 
     // Re-seeded Top 4 by score (#1 vs #4, #2 vs #3):
-    // S1-A (2W, +8) -> Seed #1
-    // S3-A (1W, +13) -> Seed #2
-    // S2-A (1W, +11) -> Seed #3
-    // S2-B (1W, +9) -> Seed #4
+    // S2-A (2W, +15) -> Seed #1
+    // S1-A (2W, +8)  -> Seed #2
+    // S3-A (1W, +10) -> Seed #3
+    // S2-B (1W, +9)  -> Seed #4
     const seeds = resolved.standingsByPool['S_SEEDS'];
     expect(seeds.isComplete).toBe(true);
-    expect(seeds.rows.map((r) => r.slotId)).toEqual(['S1-A', 'S3-A', 'S2-A', 'S2-B']);
+    expect(seeds.rows.map((r) => r.slotId)).toEqual(['S2-A', 'S1-A', 'S3-A', 'S2-B']);
 
     // Semifinals populated automatically: #1 vs #4, #2 vs #3
-    expect(resolved.matchesById['S-SF1'].sideA.slotId).toBe('S1-A');
+    expect(resolved.matchesById['S-SF1'].sideA.slotId).toBe('S2-A');
     expect(resolved.matchesById['S-SF1'].sideB.slotId).toBe('S2-B');
-    expect(resolved.matchesById['S-SF2'].sideA.slotId).toBe('S3-A');
-    expect(resolved.matchesById['S-SF2'].sideB.slotId).toBe('S2-A');
+    expect(resolved.matchesById['S-SF2'].sideA.slotId).toBe('S1-A');
+    expect(resolved.matchesById['S-SF2'].sideB.slotId).toBe('S3-A');
   });
 
   it('handles BO3 Finals G1/G2/G3 correctly (2-0 disables G3, 1-1 requires G3)', () => {

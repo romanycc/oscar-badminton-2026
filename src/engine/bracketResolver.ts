@@ -31,11 +31,33 @@ const GROUP_POOL_META: Record<string, { division: 'O' | 'S'; title: string }> = 
   S3: { division: 'S', title: 'S3 小組積分榜' },
 };
 
+const CANONICAL_S_GROUP_PAIRINGS: Record<string, [string, string]> = {
+  'S1-M1': ['S1-A', 'S1-B'],
+  'S1-M2': ['S1-B', 'S1-C'],
+  'S1-M3': ['S1-C', 'S1-A'],
+  'S2-M1': ['S2-A', 'S2-B'],
+  'S2-M2': ['S2-B', 'S2-C'],
+  'S2-M3': ['S2-C', 'S2-A'],
+  'S3-M1': ['S3-A', 'S3-B'],
+  'S3-M2': ['S3-B', 'S3-C'],
+  'S3-M3': ['S3-C', 'S3-A'],
+};
+
 /**
- * Normalizes S-group semifinal refs to re-seeded Top 4 (#1 vs #4, #2 vs #3),
- * where Top 4 = S1 #1, S2 #1, S3 #1 + best 1 of remaining 6 (S_WILDCARD #1).
+ * Normalizes S-group preliminary matches (true within-group round-robin for S1/S2/S3)
+ * and S-group semifinal refs (re-seeded Top 4: #1 vs #4, #2 vs #3).
  */
-function normalizeMatchRef(m: MatchDefinition): MatchDefinition {
+export function normalizeMatchRef(m: MatchDefinition): MatchDefinition {
+  const canonicalPair = CANONICAL_S_GROUP_PAIRINGS[m.id];
+  if (canonicalPair) {
+    const [a, b] = canonicalPair;
+    return {
+      ...m,
+      poolId: m.groupLabel,
+      sideA: { type: 'slot', slotId: a, label: a },
+      sideB: { type: 'slot', slotId: b, label: b },
+    };
+  }
   if (m.id === 'S-SF1') {
     return {
       ...m,
@@ -53,8 +75,23 @@ function normalizeMatchRef(m: MatchDefinition): MatchDefinition {
   return m;
 }
 
+export function normalizeTournamentData(data: TournamentData): TournamentData {
+  return {
+    ...data,
+    slots: data.slots.map((s) =>
+      s.division === 'S' ? { ...s, poolId: s.blockLabel } : s
+    ),
+    matches: data.matches
+      .filter((m) => m.stage !== 'third_place')
+      .map(normalizeMatchRef),
+  };
+}
+
 export function resolveTournament(data: TournamentData): ResolvedTournament {
   const teamById = new Map(data.teams.map((t) => [t.id, t]));
+  const normalizedMatches = data.matches
+    .filter((m) => m.stage !== 'third_place')
+    .map(normalizeMatchRef);
 
   // 1. Group slots by blockLabel ('O1', 'O2', 'S1', 'S2', 'S3')
   const poolSlotMap: Record<string, string[]> = {
@@ -74,7 +111,7 @@ export function resolveTournament(data: TournamentData): ResolvedTournament {
   const standingsByPool: Record<string, PoolStandingsResult> = {};
   for (const [poolId, slotIds] of Object.entries(poolSlotMap)) {
     const meta = GROUP_POOL_META[poolId] ?? { division: 'S', title: poolId };
-    const ownMatches = data.matches.filter(
+    const ownMatches = normalizedMatches.filter(
       (m) => m.stage === 'group' && m.groupLabel === poolId
     );
     standingsByPool[poolId] = computePoolStandings({
@@ -205,10 +242,6 @@ export function resolveTournament(data: TournamentData): ResolvedTournament {
   });
 
   // 3. Resolve matches in dependency order: group -> semifinal -> final
-  const normalizedMatches = data.matches
-    .filter((m) => m.stage !== 'third_place')
-    .map(normalizeMatchRef);
-
   const stageOrder = { group: 0, semifinal: 1, final: 2, third_place: 2 };
   const orderedMatches = [...normalizedMatches].sort(
     (a, b) => stageOrder[a.stage] - stageOrder[b.stage]

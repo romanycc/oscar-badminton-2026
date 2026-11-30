@@ -249,7 +249,7 @@ export const DEFAULT_MATCHES: MatchDefinition[] = [
     targetPoints: 21,
     bestOf: 1,
     sideA: { type: 'slot', slotId: 'S2-A', label: 'S2-A' },
-    sideB: { type: 'slot', slotId: 'S1-B', label: 'S1-B' },
+    sideB: { type: 'slot', slotId: 'S2-B', label: 'S2-B' },
     scores: [{ a: null, b: null }],
   },
   {
@@ -266,7 +266,7 @@ export const DEFAULT_MATCHES: MatchDefinition[] = [
     targetPoints: 21,
     bestOf: 1,
     sideA: { type: 'slot', slotId: 'S2-B', label: 'S2-B' },
-    sideB: { type: 'slot', slotId: 'S1-C', label: 'S1-C' },
+    sideB: { type: 'slot', slotId: 'S2-C', label: 'S2-C' },
     scores: [{ a: null, b: null }],
   },
   {
@@ -283,7 +283,7 @@ export const DEFAULT_MATCHES: MatchDefinition[] = [
     targetPoints: 21,
     bestOf: 1,
     sideA: { type: 'slot', slotId: 'S2-C', label: 'S2-C' },
-    sideB: { type: 'slot', slotId: 'S1-A', label: 'S1-A' },
+    sideB: { type: 'slot', slotId: 'S2-A', label: 'S2-A' },
     scores: [{ a: null, b: null }],
   },
   {
@@ -320,7 +320,7 @@ export const DEFAULT_MATCHES: MatchDefinition[] = [
     targetPoints: 21,
     bestOf: 1,
     sideA: { type: 'slot', slotId: 'S3-A', label: 'S3-A' },
-    sideB: { type: 'slot', slotId: 'S1-B', label: 'S1-B' },
+    sideB: { type: 'slot', slotId: 'S3-B', label: 'S3-B' },
     scores: [{ a: null, b: null }],
   },
   {
@@ -337,7 +337,7 @@ export const DEFAULT_MATCHES: MatchDefinition[] = [
     targetPoints: 21,
     bestOf: 1,
     sideA: { type: 'slot', slotId: 'S3-B', label: 'S3-B' },
-    sideB: { type: 'slot', slotId: 'S1-C', label: 'S1-C' },
+    sideB: { type: 'slot', slotId: 'S3-C', label: 'S3-C' },
     scores: [{ a: null, b: null }],
   },
   {
@@ -354,7 +354,7 @@ export const DEFAULT_MATCHES: MatchDefinition[] = [
     targetPoints: 21,
     bestOf: 1,
     sideA: { type: 'slot', slotId: 'S3-C', label: 'S3-C' },
-    sideB: { type: 'slot', slotId: 'S1-A', label: 'S1-A' },
+    sideB: { type: 'slot', slotId: 'S3-A', label: 'S3-A' },
     scores: [{ a: null, b: null }],
   },
 

@@ -554,8 +554,8 @@
       },
       "sideB": {
         "type": "slot",
-        "slotId": "S1-B",
-        "label": "S1-B"
+        "slotId": "S2-B",
+        "label": "S2-B"
       },
       "scores": [
         {
@@ -584,8 +584,8 @@
       },
       "sideB": {
         "type": "slot",
-        "slotId": "S1-C",
-        "label": "S1-C"
+        "slotId": "S2-C",
+        "label": "S2-C"
       },
       "scores": [
         {
@@ -614,8 +614,8 @@
       },
       "sideB": {
         "type": "slot",
-        "slotId": "S1-A",
-        "label": "S1-A"
+        "slotId": "S2-A",
+        "label": "S2-A"
       },
       "scores": [
         {
@@ -683,8 +683,8 @@
       },
       "sideB": {
         "type": "slot",
-        "slotId": "S1-B",
-        "label": "S1-B"
+        "slotId": "S3-B",
+        "label": "S3-B"
       },
       "scores": [
         {
@@ -713,8 +713,8 @@
       },
       "sideB": {
         "type": "slot",
-        "slotId": "S1-C",
-        "label": "S1-C"
+        "slotId": "S3-C",
+        "label": "S3-C"
       },
       "scores": [
         {
@@ -743,8 +743,8 @@
       },
       "sideB": {
         "type": "slot",
-        "slotId": "S1-A",
-        "label": "S1-A"
+        "slotId": "S3-A",
+        "label": "S3-A"
       },
       "scores": [
         {

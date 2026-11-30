@@ -55,4 +55,19 @@ describe('Schedule Calculator & Time Formatting', () => {
     expect(sf1?.court).toBe('B');
     expect(sf1?.timeRange).toBe('09:40–10:10');
   });
+
+  it('schedules S1, S2, S3 strictly as within-group round-robin (2 group matches per team)', () => {
+    const data = createDefaultTournament();
+    const resolved = resolveTournament(data);
+
+    const s1b = buildScheduleForSlot('S1-B', data, resolved).filter((i) => i.status === 'confirmed');
+    const s2a = buildScheduleForSlot('S2-A', data, resolved).filter((i) => i.status === 'confirmed');
+    const s3b = buildScheduleForSlot('S3-B', data, resolved).filter((i) => i.status === 'confirmed');
+
+    expect(s1b.map((i) => i.matchId)).toEqual(['S1-M1', 'S1-M2']);
+    expect(s2a.map((i) => i.matchId)).toEqual(['S2-M1', 'S2-M3']);
+    expect(s2a.every((i) => i.court === 'A')).toBe(true);
+    expect(s3b.map((i) => i.matchId)).toEqual(['S3-M1', 'S3-M2']);
+    expect(s3b.every((i) => i.court === 'D')).toBe(true);
+  });
 });
