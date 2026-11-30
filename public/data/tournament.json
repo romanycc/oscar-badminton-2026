@@ -767,15 +767,15 @@
       "bestOf": 3,
       "sideA": {
         "type": "standing",
-        "poolId": "S_ALL",
+        "poolId": "S_SEEDS",
         "rank": 1,
-        "label": "S組 #1"
+        "label": "S組種子 #1"
       },
       "sideB": {
         "type": "standing",
-        "poolId": "S_ALL",
+        "poolId": "S_SEEDS",
         "rank": 4,
-        "label": "S組 #4"
+        "label": "S組種子 #4"
       },
       "scores": [
         {
@@ -845,15 +845,15 @@
       "bestOf": 3,
       "sideA": {
         "type": "standing",
-        "poolId": "S_ALL",
+        "poolId": "S_SEEDS",
         "rank": 2,
-        "label": "S組 #2"
+        "label": "S組種子 #2"
       },
       "sideB": {
         "type": "standing",
-        "poolId": "S_ALL",
+        "poolId": "S_SEEDS",
         "rank": 3,
-        "label": "S組 #3"
+        "label": "S組種子 #3"
       },
       "scores": [
         {

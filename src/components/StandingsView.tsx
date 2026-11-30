@@ -23,6 +23,12 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
 }) => {
   const [rulesOpen, setRulesOpen] = useState(false);
 
+  const wildcardWinnerSlotId =
+    resolved.standingsByPool['S_WILDCARD']?.isComplete &&
+    !resolved.standingsByPool['S_WILDCARD']?.rows[0]?.needsPlayoff
+      ? resolved.standingsByPool['S_WILDCARD']?.rows[0]?.slotId ?? null
+      : null;
+
   const pools: { pool: PoolStandingsResult; qualifyCount: number; cutoffText?: string }[] =
     division === 'O'
       ? [
@@ -30,11 +36,6 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
           { pool: resolved.standingsByPool['O2'], qualifyCount: 2 },
         ]
       : [
-          {
-            pool: resolved.standingsByPool['S_WILDCARD'],
-            qualifyCount: 1,
-            cutoffText: '▲ 以上第 1 名（剩餘 6 組最高分）晉級四強',
-          },
           {
             pool: resolved.standingsByPool['S1'],
             qualifyCount: 1,
@@ -77,7 +78,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               <li>
                 <strong className="text-slate-900 dark:text-white">基本積分：</strong>
                 勝 1 場得 1 分（O1 / O2 各取前 2 名晉級四強；S1 / S2 / S3 各取第 1 名直接晉級，剩餘 6
-                組取分數最高 1 組晉級四強）。
+                組取分數最高 1 組晉級，4 強依積分重排種子為 #1 vs #4、#2 vs #3）。
               </li>
               <li>
                 <strong className="text-slate-900 dark:text-white">規則 1（兩隊積分相等）：</strong>
@@ -105,76 +106,6 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
           </div>
         )}
       </section>
-
-      {/* S-Group Direct 3 Qualifiers Summary Card */}
-      {division === 'S' && (
-        <section className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131A26] overflow-hidden shadow-sm dark:shadow-none">
-          <div className="border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02] px-4 sm:px-5 py-4">
-            <div className="flex items-center gap-2.5">
-              <Trophy className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-              <div>
-                <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
-                  直接晉級四強（S1 / S2 / S3 第一名，共 3 組）
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  S1、S2、S3 各組第 1 名直接晉級；其餘 6 組列入下方「剩餘 6 組擇優榜」取分數最高 1 組晉級
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-white/10">
-            {resolved.sDirectQualifiers.map((q) => {
-              const row = q.row;
-              return (
-                <div
-                  key={q.poolId}
-                  onClick={() => row && onSelectSlot(row.slotId)}
-                  className={`p-4 space-y-2 ${
-                    row ? 'cursor-pointer hover:bg-slate-50 dark:hover:bg-white/[0.03]' : ''
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-black ${
-                          q.isComplete
-                            ? 'bg-emerald-500 text-white dark:text-slate-950 shadow-[0_0_10px_rgba(16,185,129,0.55)] ring-2 ring-emerald-400/40'
-                            : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400'
-                        }`}
-                      >
-                        1
-                      </span>
-                      <span className="text-sm font-extrabold text-slate-600 dark:text-slate-300">
-                        {q.label}
-                      </span>
-                    </div>
-                    {row && (
-                      <span className="font-mono text-xs font-bold text-slate-500 dark:text-slate-400">
-                        {row.points}分 · {row.wins}勝{row.losses}負 ({row.pointDiff > 0 ? `+${row.pointDiff}` : row.pointDiff})
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="text-base font-extrabold text-slate-900 dark:text-white">
-                    {row ? `${row.slotId} ${row.teamId ? row.teamName : ''}`.trim() : '—'}
-                  </div>
-
-                  {row && row.ruleCode !== 'PENDING' && (
-                    <RuleBadge
-                      ruleCode={row.ruleCode}
-                      ruleBadge={row.ruleBadge}
-                      ruleDetail={row.ruleDetail}
-                      standingRow={row}
-                      compact
-                    />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
 
       {/* Standings Sections */}
       {pools.map(({ pool, qualifyCount, cutoffText }) => (
@@ -217,7 +148,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
           {/* MOBILE CARDS (< md) */}
           <div className="md:hidden">
             {pool.rows.map((row, idx) => {
-              const qualifies = row.rank <= qualifyCount && pool.completedMatches > 0;
+              const isWildcardWinner =
+                pool.division === 'S' && wildcardWinnerSlotId === row.slotId;
+              const qualifies =
+                (row.rank <= qualifyCount && pool.completedMatches > 0) || isWildcardWinner;
               const isSel = selectedSlotId === row.slotId;
               const showCutoff = idx === qualifyCount - 1 && idx < pool.rows.length - 1;
 
@@ -251,7 +185,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                             </span>
                             {qualifies && (
                               <span className="rounded bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 px-2 py-0.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                                晉級四強
+                                {isWildcardWinner ? '剩餘6組擇優晉級' : '晉級四強'}
                               </span>
                             )}
                           </div>
@@ -358,7 +292,10 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
               </thead>
               <tbody>
                 {pool.rows.map((row, idx) => {
-                  const qualifies = row.rank <= qualifyCount && pool.completedMatches > 0;
+                  const isWildcardWinner =
+                    pool.division === 'S' && wildcardWinnerSlotId === row.slotId;
+                  const qualifies =
+                    (row.rank <= qualifyCount && pool.completedMatches > 0) || isWildcardWinner;
                   const isSel = selectedSlotId === row.slotId;
                   const showCutoff = idx === qualifyCount - 1 && idx < pool.rows.length - 1;
 
@@ -395,7 +332,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({
                             </span>
                             {qualifies && (
                               <span className="rounded bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 px-2 py-0.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                                晉級
+                                {isWildcardWinner ? '剩餘6組擇優晉級' : '晉級'}
                               </span>
                             )}
                           </div>

@@ -391,6 +391,24 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
     );
   };
 
+  const wildcardWinnerSlotId =
+    resolved.standingsByPool['S_WILDCARD']?.isComplete &&
+    !resolved.standingsByPool['S_WILDCARD']?.rows[0]?.needsPlayoff
+      ? resolved.standingsByPool['S_WILDCARD']?.rows[0]?.slotId ?? null
+      : null;
+
+  const seedsPool = resolved.standingsByPool['S_SEEDS'];
+  const getSSeedTag = (slotId: string, isWildcard: boolean): string => {
+    if (seedsPool?.isComplete) {
+      const seedRow = seedsPool.rows.find((r) => r.slotId === slotId);
+      if (seedRow) {
+        const sf = seedRow.rank === 1 || seedRow.rank === 4 ? '四強 #1' : '四強 #2';
+        return `${isWildcard ? '外卡' : '直接'}種子 #${seedRow.rank} → ${sf}`;
+      }
+    }
+    return isWildcard ? '剩餘6組晉級四強' : '直接晉級四強';
+  };
+
   const renderClearStandings = (
     pool: PoolStandingsResult,
     qualifyCount: number,
@@ -406,10 +424,8 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
               {pool.title}
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              已完賽 {pool.completedMatches} / {pool.totalMatches} 場・
-              {pool.poolId === 'S_WILDCARD'
-                ? '剩餘 6 組取分數最高 1 組晉級'
-                : `取前 ${qualifyCount} 名晉級四強`}
+              已完賽 {pool.completedMatches} / {pool.totalMatches} 場・取前 {qualifyCount}{' '}
+              名晉級四強
             </div>
           </div>
 
@@ -435,9 +451,19 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
 
         <div>
           {rowsToShow.map((row, idx) => {
-            const qualifies = row.rank <= qualifyCount && pool.completedMatches > 0;
+            const isWildcardWinner =
+              pool.division === 'S' && wildcardWinnerSlotId === row.slotId;
+            const qualifies =
+              (row.rank <= qualifyCount && pool.completedMatches > 0) || isWildcardWinner;
             const isSel = selectedSlotId === row.slotId;
-            const targetTag = qualifies ? getQualifyTargetLabel(pool.poolId, row.rank) : null;
+            const targetTag =
+              pool.division === 'S'
+                ? qualifies
+                  ? getSSeedTag(row.slotId, isWildcardWinner)
+                  : null
+                : row.rank <= qualifyCount && pool.completedMatches > 0
+                  ? getQualifyTargetLabel(pool.poolId, row.rank)
+                  : null;
             const showCutoffAfter =
               idx === qualifyCount - 1 && idx < rowsToShow.length - 1;
             const hasRuleBadge = row.ruleCode !== 'PENDING';
@@ -785,86 +811,6 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
         </div>
       ) : (
         <div className="space-y-3 pt-1">
-          {/* Direct 3 Qualifiers Summary (S1 #1, S2 #1, S3 #1) */}
-          <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131A26] overflow-hidden shadow-sm dark:shadow-none">
-            <div className="px-4 py-3 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]">
-              <div className="text-base font-extrabold text-slate-900 dark:text-white">
-                直接晉級四強（S1 / S2 / S3 第一名，共 3 組）
-              </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                各組第 1 名直接晉級四強
-              </div>
-            </div>
-            <div className="divide-y divide-slate-100 dark:divide-white/[0.06]">
-              {resolved.sDirectQualifiers.map((q) => {
-                const row = q.row;
-                const displayName = row && row.teamId ? row.teamName : '';
-                return (
-                  <div
-                    key={q.poolId}
-                    onClick={() => row && onSelectSlot(row.slotId)}
-                    className={`flex items-center justify-between gap-2 px-4 py-3 ${
-                      row ? 'cursor-pointer hover:bg-slate-50 dark:hover:bg-white/[0.03]' : ''
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${
-                          q.isComplete
-                            ? 'bg-emerald-500 text-white dark:text-slate-950 shadow-[0_0_10px_rgba(16,185,129,0.55)] ring-2 ring-emerald-400/40'
-                            : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400'
-                        }`}
-                      >
-                        1
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-extrabold text-slate-500 dark:text-slate-400 shrink-0">
-                            {q.label}
-                            {row ? ` (${row.slotId})` : ''}
-                          </span>
-                          <span className="truncate text-[15px] font-bold text-slate-900 dark:text-white">
-                            {row ? displayName || row.slotId : '—'}
-                          </span>
-                        </div>
-                        {row && row.ruleCode !== 'PENDING' && (
-                          <div className="mt-1">
-                            <RuleBadge
-                              ruleCode={row.ruleCode}
-                              ruleBadge={row.ruleBadge}
-                              ruleDetail={row.ruleDetail}
-                              standingRow={row}
-                              compact
-                            />
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {row && (
-                      <div className="shrink-0 text-right font-mono text-xs text-slate-600 dark:text-slate-400">
-                        <div className="font-extrabold text-slate-900 dark:text-white">
-                          {row.points} 分
-                        </div>
-                        <div>
-                          {row.wins}勝{row.losses}負 ({row.pointDiff > 0 ? `+${row.pointDiff}` : row.pointDiff})
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Wildcard Remaining 6 Teams Standings (Top 1 qualifies) */}
-          {renderClearStandings(
-            resolved.standingsByPool['S_WILDCARD'],
-            1,
-            '▲ 以上第 1 名（剩餘 6 組最高分）晉級四強'
-          )}
-
-          {/* Individual S1, S2, S3 Group Standings */}
           {renderClearStandings(resolved.standingsByPool['S1'], 1, '▲ 以上第 1 名直接晉級四強')}
           {renderClearStandings(resolved.standingsByPool['S2'], 1, '▲ 以上第 1 名直接晉級四強')}
           {renderClearStandings(resolved.standingsByPool['S3'], 1, '▲ 以上第 1 名直接晉級四強')}

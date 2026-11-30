@@ -32,22 +32,22 @@ const GROUP_POOL_META: Record<string, { division: 'O' | 'S'; title: string }> = 
 };
 
 /**
- * Seamlessly normalizes legacy S-group semifinal refs (S_ALL #1/#2/#3/#4)
- * to the official rule: S1 #1 vs S_WILDCARD #1, and S2 #1 vs S3 #1.
+ * Normalizes S-group semifinal refs to re-seeded Top 4 (#1 vs #4, #2 vs #3),
+ * where Top 4 = S1 #1, S2 #1, S3 #1 + best 1 of remaining 6 (S_WILDCARD #1).
  */
 function normalizeMatchRef(m: MatchDefinition): MatchDefinition {
-  if (m.id === 'S-SF1' && m.sideA.poolId === 'S_ALL') {
+  if (m.id === 'S-SF1' && m.sideA.poolId !== 'S_SEEDS') {
     return {
       ...m,
-      sideA: { type: 'standing', poolId: 'S1', rank: 1, label: 'S1 #1' },
-      sideB: { type: 'standing', poolId: 'S_WILDCARD', rank: 1, label: '剩餘6組 #1' },
+      sideA: { type: 'standing', poolId: 'S_SEEDS', rank: 1, label: 'S組種子 #1' },
+      sideB: { type: 'standing', poolId: 'S_SEEDS', rank: 4, label: 'S組種子 #4' },
     };
   }
-  if (m.id === 'S-SF2' && m.sideA.poolId === 'S_ALL') {
+  if (m.id === 'S-SF2' && m.sideA.poolId !== 'S_SEEDS') {
     return {
       ...m,
-      sideA: { type: 'standing', poolId: 'S2', rank: 1, label: 'S2 #1' },
-      sideB: { type: 'standing', poolId: 'S3', rank: 1, label: 'S3 #1' },
+      sideA: { type: 'standing', poolId: 'S_SEEDS', rank: 2, label: 'S組種子 #2' },
+      sideB: { type: 'standing', poolId: 'S_SEEDS', rank: 3, label: 'S組種子 #3' },
     };
   }
   return m;
@@ -149,6 +149,58 @@ export function resolveTournament(data: TournamentData): ResolvedTournament {
       total: sTotalMatches,
       completed: sCompletedMatches,
       isComplete: sAllGroupsDone,
+    },
+  });
+
+  // 2b. Re-seed the 4 S-group qualifiers (S1 #1, S2 #1, S3 #1, S_WILDCARD #1) by score (#1 vs #4, #2 vs #3)
+  const wildcardPool = standingsByPool['S_WILDCARD'];
+  const sSeedSlotIds: string[] = [];
+  const sSeedPrecomputed: Record<string, RawSlotStats> = {};
+  const addSeedRow = (row: TeamStandingRow | undefined) => {
+    if (!row || sSeedPrecomputed[row.slotId]) return;
+    sSeedSlotIds.push(row.slotId);
+    sSeedPrecomputed[row.slotId] = {
+      slotId: row.slotId,
+      played: row.played,
+      wins: row.wins,
+      losses: row.losses,
+      points: row.points,
+      setsWon: row.setsWon,
+      setsLost: row.setsLost,
+      setDiff: row.setDiff,
+      pointsWon: row.pointsWon,
+      pointsLost: row.pointsLost,
+      pointDiff: row.pointDiff,
+    };
+  };
+
+  for (const pool of sPools) {
+    addSeedRow(pool.rows[0]);
+  }
+  addSeedRow(wildcardPool.rows[0]);
+
+  const sSeedsReady =
+    sAllGroupsDone &&
+    wildcardPool.isComplete &&
+    !wildcardPool.rows[0]?.needsPlayoff &&
+    sSeedSlotIds.length === 4;
+
+  standingsByPool['S_SEEDS'] = computePoolStandings({
+    poolId: 'S_SEEDS',
+    division: 'S',
+    title: 'S組四強種子排名（#1 vs #4、#2 vs #3）',
+    slotIds: sSeedSlotIds,
+    matches: [],
+    teams: data.teams,
+    slotAssignments: data.slotAssignments,
+    config: data.config,
+    playoffs: data.playoffs,
+    precomputedStats: sSeedPrecomputed,
+    crossGroupMode: true,
+    matchCountOverride: {
+      total: sTotalMatches,
+      completed: sCompletedMatches,
+      isComplete: sSeedsReady,
     },
   });
 

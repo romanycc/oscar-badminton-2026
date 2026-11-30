@@ -259,11 +259,20 @@ describe('Tie-breaker & Bracket Resolution Engine', () => {
     // S2-B (1W, +9) beats S1-B (1W, +5) for the #1 wildcard spot!
     expect(wc.rows[0].slotId).toBe('S2-B');
 
-    // Semifinals populated automatically
+    // Re-seeded Top 4 by score (#1 vs #4, #2 vs #3):
+    // S1-A (2W, +8) -> Seed #1
+    // S3-A (1W, +13) -> Seed #2
+    // S2-A (1W, +11) -> Seed #3
+    // S2-B (1W, +9) -> Seed #4
+    const seeds = resolved.standingsByPool['S_SEEDS'];
+    expect(seeds.isComplete).toBe(true);
+    expect(seeds.rows.map((r) => r.slotId)).toEqual(['S1-A', 'S3-A', 'S2-A', 'S2-B']);
+
+    // Semifinals populated automatically: #1 vs #4, #2 vs #3
     expect(resolved.matchesById['S-SF1'].sideA.slotId).toBe('S1-A');
     expect(resolved.matchesById['S-SF1'].sideB.slotId).toBe('S2-B');
-    expect(resolved.matchesById['S-SF2'].sideA.slotId).toBe('S2-A');
-    expect(resolved.matchesById['S-SF2'].sideB.slotId).toBe('S3-A');
+    expect(resolved.matchesById['S-SF2'].sideA.slotId).toBe('S3-A');
+    expect(resolved.matchesById['S-SF2'].sideB.slotId).toBe('S2-A');
   });
 
   it('handles BO3 Finals G1/G2/G3 correctly (2-0 disables G3, 1-1 requires G3)', () => {
