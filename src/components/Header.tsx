@@ -15,6 +15,7 @@ import { Division, TournamentData } from '../types/tournament';
 import { formatClockTime } from '../engine/scheduleCalculator';
 
 export type MainView = 'bracket' | 'standings' | 'timetable' | 'roster';
+export type TimetableScope = Division | 'ALL';
 
 interface HeaderProps {
   data: TournamentData;
@@ -22,6 +23,8 @@ interface HeaderProps {
   onChangeView: (v: MainView) => void;
   division: Division;
   onChangeDivision: (d: Division) => void;
+  timetableScope: TimetableScope;
+  onChangeTimetableScope: (s: TimetableScope) => void;
   isAdmin: boolean;
   onToggleAdmin: () => void;
   hasUnsavedDraft: boolean;
@@ -35,6 +38,8 @@ export const Header: React.FC<HeaderProps> = ({
   onChangeView,
   division,
   onChangeDivision,
+  timetableScope,
+  onChangeTimetableScope,
   isAdmin,
   onToggleAdmin,
   hasUnsavedDraft,
@@ -171,12 +176,19 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           </nav>
 
-          <div className="grid grid-cols-2 sm:inline-flex rounded-xl bg-slate-100 dark:bg-[#131A26] p-1 border border-slate-200 dark:border-white/10">
+          <div
+            className={`grid ${
+              view === 'timetable' ? 'grid-cols-3' : 'grid-cols-2'
+            } sm:inline-flex rounded-xl bg-slate-100 dark:bg-[#131A26] p-1 border border-slate-200 dark:border-white/10`}
+          >
             <button
               type="button"
-              onClick={() => onChangeDivision('O')}
-              className={`rounded-lg px-5 py-2 min-h-[40px] text-sm font-extrabold transition ${
-                division === 'O'
+              onClick={() => {
+                onChangeDivision('O');
+                onChangeTimetableScope('O');
+              }}
+              className={`rounded-lg px-4 sm:px-5 py-2 min-h-[40px] text-sm font-extrabold transition ${
+                (view === 'timetable' ? timetableScope === 'O' : division === 'O')
                   ? 'bg-white dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-400/30 shadow-sm dark:shadow-none'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 border border-transparent'
               }`}
@@ -185,15 +197,31 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => onChangeDivision('S')}
-              className={`rounded-lg px-5 py-2 min-h-[40px] text-sm font-extrabold transition ${
-                division === 'S'
+              onClick={() => {
+                onChangeDivision('S');
+                onChangeTimetableScope('S');
+              }}
+              className={`rounded-lg px-4 sm:px-5 py-2 min-h-[40px] text-sm font-extrabold transition ${
+                (view === 'timetable' ? timetableScope === 'S' : division === 'S')
                   ? 'bg-white dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-400/30 shadow-sm dark:shadow-none'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 border border-transparent'
               }`}
             >
               S 組賽程
             </button>
+            {view === 'timetable' && (
+              <button
+                type="button"
+                onClick={() => onChangeTimetableScope('ALL')}
+                className={`rounded-lg px-4 sm:px-5 py-2 min-h-[40px] text-sm font-extrabold transition ${
+                  timetableScope === 'ALL'
+                    ? 'bg-white dark:bg-white/12 text-slate-900 dark:text-white border border-slate-300 dark:border-white/20 shadow-sm dark:shadow-none'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 border border-transparent'
+                }`}
+              >
+                全部賽程
+              </button>
+            )}
           </div>
         </div>
       </div>

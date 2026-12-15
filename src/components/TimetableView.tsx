@@ -4,9 +4,11 @@ import { CourtId, Division, ResolvedMatch, TournamentData } from '../types/tourn
 import { ResolvedTournament } from '../engine/bracketResolver';
 import { formatClockTime, formatTimeRange } from '../engine/scheduleCalculator';
 
+export type TimetableScope = Division | 'ALL';
+
 interface TimetableViewProps {
   data: TournamentData;
-  division: Division;
+  scope: TimetableScope;
   resolved: ResolvedTournament;
   selectedSlotId: string | null;
   isAdmin: boolean;
@@ -36,7 +38,58 @@ interface SummaryRow {
   items?: SummarySlotItem[];
 }
 
-const SUMMARY_BY_DIVISION: Record<Division, SummaryRow[]> = {
+const SUMMARY_BY_SCOPE: Record<TimetableScope, SummaryRow[]> = {
+  ALL: [
+    {
+      duration: '70 min',
+      offset: 0,
+      len: 70,
+      items: [
+        { court: 'A', text: 'S1 四隊循環（6 局）＋ O1 第 2 場（單局 15 分）' },
+        { court: 'B', text: 'S2 四隊循環（6 局）＋ O1 第 3 場（單局 15 分）' },
+        { court: 'D', text: 'O1 第 1 場・O2（3 局）・O3（3 局）（單局 15 分）' },
+      ],
+    },
+    {
+      duration: '5 min',
+      offset: 70,
+      len: 5,
+      isBreak: true,
+      label: '全場休息 Break（5 min）',
+    },
+    {
+      duration: '30 min',
+      offset: 75,
+      len: 30,
+      items: [
+        { court: 'A', text: 'O組四強 #1 BO3（15分）G1–G3' },
+        { court: 'B', text: 'O組四強 #2 BO3（15分）G1–G3' },
+      ],
+    },
+    {
+      duration: '35 min',
+      offset: 105,
+      len: 35,
+      items: [
+        { court: 'A', text: '5m 休息 → O組冠軍賽 BO3（15分）G1–G3' },
+        { court: 'B', text: 'S組四強 #1 BO3（15分）G1–G3 → 10m 休息' },
+        { court: 'D', text: 'S組四強 #2 BO3（15分）G1–G3' },
+      ],
+    },
+    {
+      duration: '30 min',
+      offset: 140,
+      len: 30,
+      items: [{ court: 'B', text: 'S組冠軍賽 BO3（15分）G1–G3' }],
+    },
+    {
+      duration: '',
+      offset: 170,
+      len: 0,
+      isAward: true,
+      label: '頒獎',
+    },
+  ],
   O: [
     {
       duration: '70 min',
@@ -180,13 +233,15 @@ const DIVISION_COURT_BREAK: Record<string, Partial<Record<CourtId, Division>>> =
 
 export const TimetableView: React.FC<TimetableViewProps> = ({
   data,
-  division,
+  scope,
   resolved,
   selectedSlotId,
   isAdmin,
   onOpenScoreModal,
 }) => {
   const [mode, setMode] = useState<'summary' | 'detail'>('summary');
+
+  const matchesScope = (div: Division) => scope === 'ALL' || div === scope;
 
   const getCellMatches = (
     blockId: string,
@@ -197,7 +252,7 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
       const results: { rm: ResolvedMatch; gameLabel?: string }[] = [];
       for (const slot of koSlots) {
         const rm = resolved.matchesById[slot.matchId];
-        if (rm && rm.match.division === division && rm.match.court === court) {
+        if (rm && matchesScope(rm.match.division) && rm.match.court === court) {
           const gName = `G${slot.gameIdx + 1}${slot.gameIdx === 2 ? ' (if necessary)' : ''}`;
           results.push({ rm, gameLabel: gName });
         }
@@ -208,7 +263,7 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
     return resolved.resolvedMatches
       .filter(
         (rm) =>
-          rm.match.division === division &&
+          matchesScope(rm.match.division) &&
           rm.match.stage !== 'third_place' &&
           rm.match.blockId === blockId &&
           rm.match.court === court
@@ -221,8 +276,9 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
     const block = data.timetableBlocks.find((b) => b.id === blockId);
     const note = block?.courtNotes?.[court];
     if (!note) return undefined;
+    if (scope === 'ALL') return note;
     const scopedDiv = DIVISION_COURT_BREAK[blockId]?.[court];
-    if (scopedDiv && scopedDiv !== division) return undefined;
+    if (scopedDiv && scopedDiv !== scope) return undefined;
     return note;
   };
 
@@ -290,7 +346,7 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
     );
   };
 
-  const summaryRows = SUMMARY_BY_DIVISION[division];
+  const summaryRows = SUMMARY_BY_SCOPE[scope];
 
   const visibleDetailBlocks = data.timetableBlocks.filter((block) => {
     if (block.isBreak) return true;
@@ -307,14 +363,16 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02] px-4 sm:px-5 py-4">
         <div className="flex items-center gap-2.5">
           <span className="rounded-xl bg-slate-100 dark:bg-white/[0.08] border border-slate-200 dark:border-white/15 px-2.5 py-1 text-sm font-black text-slate-800 dark:text-slate-200">
-            {division} 組
+            {scope === 'ALL' ? '全部' : `${scope} 組`}
           </span>
           <div>
             <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
-              {division}組 時間總表（170 分鐘）
+              {scope === 'ALL' ? '全場時間總表（170 分鐘）' : `${scope}組 時間總表（170 分鐘）`}
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-              開賽時間 {data.startTime}・積分賽／四強／冠軍賽皆為 15 分制
+              {scope === 'ALL'
+                ? `開賽時間 ${data.startTime}・O組 / S組 完整賽程・全程 15 分制`
+                : `開賽時間 ${data.startTime}・積分賽／四強／冠軍賽皆為 15 分制`}
             </p>
           </div>
         </div>

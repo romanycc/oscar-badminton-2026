@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "export:brackets": "node scripts/export-brackets.mjs"
+    "export:brackets": "node scripts/export-brackets.mjs",
+    "export:timetable": "node scripts/export-timetable.mjs",
+    "export:all": "npm run export:brackets && npm run export:timetable"
   },
   "dependencies": {
     "lucide-react": "^0.460.0",

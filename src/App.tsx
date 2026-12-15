@@ -14,7 +14,7 @@ import {
   loadLocalDraft,
   saveLocalDraft,
 } from './services/storage';
-import { Header, MainView } from './components/Header';
+import { Header, MainView, TimetableScope } from './components/Header';
 import { TeamLookupBar } from './components/TeamLookupBar';
 import { BracketTree } from './components/BracketTree';
 import { StandingsView } from './components/StandingsView';
@@ -135,6 +135,7 @@ export function App() {
   const [hasUnsavedDraft, setHasUnsavedDraft] = useState<boolean>(() => Boolean(loadLocalDraft()));
   const [view, setView] = useState<MainView>('bracket');
   const [division, setDivision] = useState<Division>('O');
+  const [timetableScope, setTimetableScope] = useState<TimetableScope>('O');
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
   const [pickedTeamId, setPickedTeamId] = useState<string | null>(null);
   const [activeScoreMatchId, setActiveScoreMatchId] = useState<string | null>(null);
@@ -279,6 +280,8 @@ export function App() {
         onChangeView={setView}
         division={division}
         onChangeDivision={setDivision}
+        timetableScope={timetableScope}
+        onChangeTimetableScope={setTimetableScope}
         isAdmin={isAdmin}
         onToggleAdmin={() => {
           setIsAdmin((v) => !v);
@@ -307,6 +310,7 @@ export function App() {
         <TeamLookupBar
           data={data}
           division={division}
+          showAllDivisions={view === 'timetable' && timetableScope === 'ALL'}
           selectedSlotId={selectedSlotId}
           onSelectSlot={(sid) => {
             setSelectedSlotId(sid);
@@ -349,7 +353,7 @@ export function App() {
         {view === 'timetable' && (
           <TimetableView
             data={data}
-            division={division}
+            scope={timetableScope}
             resolved={resolved}
             selectedSlotId={selectedSlotId}
             isAdmin={isAdmin}
