@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Clock, Coffee, Edit3, MapPin } from 'lucide-react';
+import { Award, Clock, Coffee, Edit3, MapPin } from 'lucide-react';
 import { CourtId, Division, ResolvedMatch, TournamentData } from '../types/tournament';
 import { ResolvedTournament } from '../engine/bracketResolver';
-import { formatTimeRange } from '../engine/scheduleCalculator';
+import { formatClockTime, formatTimeRange } from '../engine/scheduleCalculator';
 
 interface TimetableViewProps {
   data: TournamentData;
@@ -31,6 +31,7 @@ interface SummaryRow {
   offset: number;
   len: number;
   isBreak?: boolean;
+  isAward?: boolean;
   label?: string;
   items?: SummarySlotItem[];
 }
@@ -38,79 +39,143 @@ interface SummaryRow {
 const SUMMARY_BY_DIVISION: Record<Division, SummaryRow[]> = {
   O: [
     {
-      duration: '30 min',
+      duration: '70 min',
       offset: 0,
-      len: 30,
+      len: 70,
       items: [
-        { court: 'B', text: 'O1 三隊積分共 3 局' },
-        { court: 'D', text: 'O2 三隊積分共 3 局' },
+        { court: 'A', text: 'O1 第 2 場（單局 15 分，20–30）' },
+        { court: 'B', text: 'O1 第 3 場（單局 15 分，40–50）' },
+        { court: 'D', text: 'O1 第 1 場・O2（3 局）・O3（3 局）單局 15 分' },
       ],
     },
     {
-      duration: '40 min',
-      offset: 30,
-      len: 40,
-      items: [{ court: 'B', text: '10m 休息 → O組四強 #1 BO3（15分）' }],
+      duration: '5 min',
+      offset: 70,
+      len: 5,
+      isBreak: true,
+      label: '全場休息 Break（5 min）',
     },
     {
       duration: '30 min',
-      offset: 70,
+      offset: 75,
       len: 30,
-      items: [{ court: 'B', text: 'O組四強 #2 BO3（15分）' }],
+      items: [
+        { court: 'A', text: 'O組四強 #1 BO3（15分）G1–G3' },
+        { court: 'B', text: 'O組四強 #2 BO3（15分）G1–G3' },
+      ],
     },
     {
-      duration: '10 min',
-      offset: 100,
-      len: 10,
+      duration: '5 min',
+      offset: 105,
+      len: 5,
       isBreak: true,
-      label: '全場休息 Break（10 min）',
+      label: 'O組決賽前休息 Break（5 min）',
     },
     {
-      duration: '45 min',
+      duration: '30 min',
       offset: 110,
-      len: 45,
-      items: [{ court: 'A', text: 'O組冠軍賽 BO3（21分）G1–G3' }],
+      len: 30,
+      items: [{ court: 'A', text: 'O組冠軍賽 BO3（15分）G1–G3' }],
+    },
+    {
+      duration: '',
+      offset: 170,
+      len: 0,
+      isAward: true,
+      label: '頒獎（全場賽程結束後統一頒獎）',
     },
   ],
   S: [
     {
-      duration: '30 min',
+      duration: '70 min',
       offset: 0,
-      len: 30,
-      items: [{ court: 'A', text: 'S1 三隊積分共 3 局' }],
-    },
-    {
-      duration: '40 min',
-      offset: 30,
-      len: 40,
+      len: 70,
       items: [
-        { court: 'A', text: 'S2 三隊積分共 3 局' },
-        { court: 'D', text: 'S3 三隊積分共 3 局' },
+        { court: 'A', text: 'S1 四隊循環共 6 局（單局 15 分）' },
+        { court: 'B', text: 'S2 四隊循環共 6 局（單局 15 分）' },
       ],
     },
     {
-      duration: '30 min',
+      duration: '5 min',
       offset: 70,
-      len: 30,
+      len: 5,
+      isBreak: true,
+      label: '全場休息 Break（5 min）',
+    },
+    {
+      duration: '25 min',
+      offset: 105,
+      len: 25,
       items: [
-        { court: 'A', text: '10m 休息 → S組四強 #1 BO3（15分）' },
-        { court: 'D', text: '10m 休息 → S組四強 #2 BO3（15分）' },
+        { court: 'B', text: 'S組四強 #1 BO3（15分）G1–G3' },
+        { court: 'D', text: 'S組四強 #2 BO3（15分）G1–G3' },
       ],
     },
     {
       duration: '10 min',
-      offset: 100,
+      offset: 130,
       len: 10,
       isBreak: true,
-      label: '全場休息 Break（10 min）',
+      label: 'S組決賽前休息 Break（10 min）',
     },
     {
-      duration: '45 min',
-      offset: 110,
-      len: 45,
-      items: [{ court: 'B', text: 'S組冠軍賽 BO3（21分）G1–G3' }],
+      duration: '30 min',
+      offset: 140,
+      len: 30,
+      items: [{ court: 'B', text: 'S組冠軍賽 BO3（15分）G1–G3' }],
+    },
+    {
+      duration: '',
+      offset: 170,
+      len: 0,
+      isAward: true,
+      label: '頒獎',
     },
   ],
+};
+
+interface KnockoutGameSlot {
+  matchId: string;
+  gameIdx: 0 | 1 | 2;
+}
+
+const KNOCKOUT_BLOCK_SLOTS: Record<string, KnockoutGameSlot[]> = {
+  T09: [
+    { matchId: 'O-SF1', gameIdx: 0 },
+    { matchId: 'O-SF2', gameIdx: 0 },
+  ],
+  T10: [
+    { matchId: 'O-SF1', gameIdx: 1 },
+    { matchId: 'O-SF2', gameIdx: 1 },
+  ],
+  T11: [
+    { matchId: 'O-SF1', gameIdx: 2 },
+    { matchId: 'O-SF2', gameIdx: 2 },
+  ],
+  T12: [
+    { matchId: 'S-SF1', gameIdx: 0 },
+    { matchId: 'S-SF2', gameIdx: 0 },
+  ],
+  T13: [
+    { matchId: 'O-FINAL', gameIdx: 0 },
+    { matchId: 'S-SF1', gameIdx: 1 },
+    { matchId: 'S-SF2', gameIdx: 1 },
+  ],
+  T14: [
+    { matchId: 'O-FINAL', gameIdx: 1 },
+    { matchId: 'S-SF1', gameIdx: 2 },
+    { matchId: 'S-SF2', gameIdx: 2 },
+  ],
+  T15: [{ matchId: 'O-FINAL', gameIdx: 2 }],
+  T16: [{ matchId: 'S-FINAL', gameIdx: 0 }],
+  T17: [{ matchId: 'S-FINAL', gameIdx: 1 }],
+  T18: [{ matchId: 'S-FINAL', gameIdx: 2 }],
+};
+
+// Court-level break notes scoped to their respective division
+const DIVISION_COURT_BREAK: Record<string, Partial<Record<CourtId, Division>>> = {
+  T12: { A: 'O' },
+  T15: { B: 'S' },
 };
 
 export const TimetableView: React.FC<TimetableViewProps> = ({
@@ -127,14 +192,17 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
     blockId: string,
     court: CourtId
   ): { rm: ResolvedMatch; gameLabel?: string }[] => {
-    if (blockId === 'B5' || blockId === 'B6' || blockId === 'B7') {
-      const gameIdx = blockId === 'B5' ? 0 : blockId === 'B6' ? 1 : 2;
-      const gName = `G${gameIdx + 1}${gameIdx === 2 ? ' (if necessary)' : ''}`;
-      const finalMatch = resolved.matchesById[division === 'O' ? 'O-FINAL' : 'S-FINAL'];
-      if (finalMatch && finalMatch.match.court === court) {
-        return [{ rm: finalMatch, gameLabel: gName }];
+    const koSlots = KNOCKOUT_BLOCK_SLOTS[blockId];
+    if (koSlots) {
+      const results: { rm: ResolvedMatch; gameLabel?: string }[] = [];
+      for (const slot of koSlots) {
+        const rm = resolved.matchesById[slot.matchId];
+        if (rm && rm.match.division === division && rm.match.court === court) {
+          const gName = `G${slot.gameIdx + 1}${slot.gameIdx === 2 ? ' (if necessary)' : ''}`;
+          results.push({ rm, gameLabel: gName });
+        }
       }
-      return [];
+      return results;
     }
 
     return resolved.resolvedMatches
@@ -147,6 +215,15 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
       )
       .sort((a, b) => a.match.startOffsetMin - b.match.startOffsetMin)
       .map((rm) => ({ rm }));
+  };
+
+  const getCourtNoteForDivision = (blockId: string, court: CourtId): string | undefined => {
+    const block = data.timetableBlocks.find((b) => b.id === blockId);
+    const note = block?.courtNotes?.[court];
+    if (!note) return undefined;
+    const scopedDiv = DIVISION_COURT_BREAK[blockId]?.[court];
+    if (scopedDiv && scopedDiv !== division) return undefined;
+    return note;
   };
 
   const renderMatchItem = (rm: ResolvedMatch, gameLabel?: string) => {
@@ -174,26 +251,27 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
             : null
         : m.scores.some((s) => typeof s.a === 'number' && typeof s.b === 'number')
           ? m.scores
-              .filter((s) => typeof s.a === 'number' && typeof s.b === 'number')
-              .map((s) => `${s.a}:${s.b}`)
-              .join(' / ')
+            .filter((s) => typeof s.a === 'number' && typeof s.b === 'number')
+            .map((s) => `${s.a}:${s.b}`)
+            .join(' / ')
           : null;
+
+    const shortKnockoutTitle = m.title.replace(/\s*\(BO3・\d+分\)/, '');
 
     return (
       <div
         key={`${m.id}-${gameLabel ?? 'all'}`}
         onClick={() => onOpenScoreModal(m.id)}
-        className={`rounded-xl border p-3 transition cursor-pointer ${
-          isHighlighted
-            ? 'border-sky-500 bg-sky-50 dark:bg-sky-500/15'
-            : isG3Skipped
-              ? 'border-dashed border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#0B0F17]/50 opacity-55'
-              : 'border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#0B0F17] hover:border-slate-300 dark:hover:border-white/25'
-        }`}
+        className={`rounded-xl border p-3 transition cursor-pointer ${isHighlighted
+          ? 'border-sky-500 bg-sky-50 dark:bg-sky-500/15'
+          : isG3Skipped
+            ? 'border-dashed border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#0B0F17]/50 opacity-55'
+            : 'border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-[#0B0F17] hover:border-slate-300 dark:hover:border-white/25'
+          }`}
       >
         <div className="flex items-center justify-between gap-2 mb-1.5">
           <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-            {gameLabel ? `${m.groupLabel} ${gameLabel}` : m.title}
+            {gameLabel ? `${shortKnockoutTitle} ${gameLabel}` : m.title}
           </span>
           {scoreDisplay ? (
             <span className="rounded-lg bg-white dark:bg-[#1A2332] border border-slate-200 dark:border-white/15 px-2.5 py-0.5 font-mono text-xs font-extrabold text-slate-900 dark:text-white">
@@ -214,6 +292,15 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
 
   const summaryRows = SUMMARY_BY_DIVISION[division];
 
+  const visibleDetailBlocks = data.timetableBlocks.filter((block) => {
+    if (block.isBreak) return true;
+    return COURTS.some(
+      (court) =>
+        getCellMatches(block.id, court).length > 0 ||
+        Boolean(getCourtNoteForDivision(block.id, court))
+    );
+  });
+
   return (
     <section className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131A26] overflow-hidden shadow-sm dark:shadow-none">
       {/* Header */}
@@ -224,10 +311,10 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
           </span>
           <div>
             <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
-              {division}組 時間總表（155 分鐘）
+              {division}組 時間總表（170 分鐘）
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-              開賽時間 {data.startTime}
+              開賽時間 {data.startTime}・積分賽／四強／冠軍賽皆為 15 分制
             </p>
           </div>
         </div>
@@ -236,22 +323,20 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
           <button
             type="button"
             onClick={() => setMode('summary')}
-            className={`rounded-lg px-3.5 py-2 text-sm font-bold transition ${
-              mode === 'summary'
-                ? 'bg-white dark:bg-white/12 text-slate-900 dark:text-white shadow-sm dark:shadow-none'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
+            className={`rounded-lg px-3.5 py-2 text-sm font-bold transition ${mode === 'summary'
+              ? 'bg-white dark:bg-white/12 text-slate-900 dark:text-white shadow-sm dark:shadow-none'
+              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
           >
             精簡總覽
           </button>
           <button
             type="button"
             onClick={() => setMode('detail')}
-            className={`rounded-lg px-3.5 py-2 text-sm font-bold transition ${
-              mode === 'detail'
-                ? 'bg-white dark:bg-white/12 text-slate-900 dark:text-white shadow-sm dark:shadow-none'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
+            className={`rounded-lg px-3.5 py-2 text-sm font-bold transition ${mode === 'detail'
+              ? 'bg-white dark:bg-white/12 text-slate-900 dark:text-white shadow-sm dark:shadow-none'
+              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
           >
             賽程細節
           </button>
@@ -262,15 +347,23 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
       {mode === 'summary' ? (
         <div className="p-4 sm:p-5 space-y-3.5">
           {summaryRows.map((row, idx) => {
-            const range = formatTimeRange(data.startTime, row.offset, row.len);
-            if (row.isBreak) {
+            const range =
+              row.len > 0
+                ? formatTimeRange(data.startTime, row.offset, row.len)
+                : formatClockTime(data.startTime, row.offset);
+
+            if (row.isBreak || row.isAward) {
               return (
                 <div
                   key={idx}
                   className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] px-4 py-3.5"
                 >
                   <span className="inline-flex items-center gap-2 text-base font-bold text-slate-700 dark:text-slate-200">
-                    <Coffee className="h-5 w-5 text-slate-400" />
+                    {row.isAward ? (
+                      <Award className="h-5 w-5 text-amber-500" />
+                    ) : (
+                      <Coffee className="h-5 w-5 text-slate-400" />
+                    )}
                     {row.label}
                   </span>
                   <span className="font-mono text-sm font-semibold text-slate-500 dark:text-slate-400">
@@ -281,6 +374,13 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
             }
 
             const items = row.items ?? [];
+            const gridCols =
+              items.length >= 3
+                ? 'md:grid-cols-3'
+                : items.length === 2
+                  ? 'md:grid-cols-2'
+                  : '';
+
             return (
               <div
                 key={idx}
@@ -296,9 +396,7 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
                   </span>
                 </div>
                 <div
-                  className={`grid grid-cols-1 ${
-                    items.length > 1 ? 'md:grid-cols-2' : ''
-                  } divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-white/10`}
+                  className={`grid grid-cols-1 ${gridCols} divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-white/10`}
                 >
                   {items.map((item) => (
                     <div key={item.court} className="p-3.5 space-y-1.5">
@@ -321,17 +419,25 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
         <>
           {/* MOBILE STACKED DETAIL CARDS (< md) */}
           <div className="md:hidden p-4 space-y-4">
-            {data.timetableBlocks.map((block) => {
-              const range = formatTimeRange(data.startTime, block.startOffsetMin, block.durationMin);
+            {visibleDetailBlocks.map((block) => {
+              const range =
+                block.durationMin > 0
+                  ? formatTimeRange(data.startTime, block.startOffsetMin, block.durationMin)
+                  : formatClockTime(data.startTime, block.startOffsetMin);
 
               if (block.isBreak) {
+                const isAward = block.durationMin === 0;
                 return (
                   <div
                     key={block.id}
                     className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] p-4 text-center"
                   >
                     <div className="inline-flex items-center gap-2 text-base font-bold text-slate-700 dark:text-slate-200">
-                      <Coffee className="h-5 w-5 text-slate-400" />
+                      {isAward ? (
+                        <Award className="h-5 w-5 text-amber-500" />
+                      ) : (
+                        <Coffee className="h-5 w-5 text-slate-400" />
+                      )}
                       {block.label}
                     </div>
                     <div className="mt-1 font-mono text-sm font-semibold text-slate-500 dark:text-slate-400">
@@ -344,8 +450,8 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
               const activeCourts = COURTS.map((court) => ({
                 court,
                 items: getCellMatches(block.id, court),
-                note: block.courtNotes?.[court],
-              })).filter((c) => c.items.length > 0);
+                note: getCourtNoteForDivision(block.id, court),
+              })).filter((c) => c.items.length > 0 || Boolean(c.note));
 
               if (activeCourts.length === 0) return null;
 
@@ -383,9 +489,11 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
                             </span>
                           )}
                         </div>
-                        <div className="space-y-2">
-                          {items.map(({ rm, gameLabel }) => renderMatchItem(rm, gameLabel))}
-                        </div>
+                        {items.length > 0 && (
+                          <div className="space-y-2">
+                            {items.map(({ rm, gameLabel }) => renderMatchItem(rm, gameLabel))}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -416,14 +524,14 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-white/10">
-                {data.timetableBlocks.map((block) => {
-                  const range = formatTimeRange(
-                    data.startTime,
-                    block.startOffsetMin,
-                    block.durationMin
-                  );
+                {visibleDetailBlocks.map((block) => {
+                  const range =
+                    block.durationMin > 0
+                      ? formatTimeRange(data.startTime, block.startOffsetMin, block.durationMin)
+                      : formatClockTime(data.startTime, block.startOffsetMin);
 
                   if (block.isBreak) {
+                    const isAward = block.durationMin === 0;
                     return (
                       <tr key={block.id} className="bg-slate-50 dark:bg-white/[0.03]">
                         <td className="px-4 py-3.5 font-bold text-slate-700 dark:text-slate-200">
@@ -431,16 +539,22 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
                             <Clock className="h-4 w-4 text-slate-400" />
                             {range}
                           </div>
-                          <div className="text-xs text-slate-500 dark:text-slate-400">
-                            {block.durationMin} min
-                          </div>
+                          {block.durationMin > 0 && (
+                            <div className="text-xs text-slate-500 dark:text-slate-400">
+                              {block.durationMin} min
+                            </div>
+                          )}
                         </td>
                         <td
                           colSpan={3}
                           className="border-l border-slate-200 dark:border-white/10 px-4 py-3.5 text-center"
                         >
                           <span className="inline-flex items-center gap-2 text-base font-bold text-slate-700 dark:text-slate-200">
-                            <Coffee className="h-5 w-5 text-slate-400" />
+                            {isAward ? (
+                              <Award className="h-5 w-5 text-amber-500" />
+                            ) : (
+                              <Coffee className="h-5 w-5 text-slate-400" />
+                            )}
                             {block.label}
                           </span>
                         </td>
@@ -462,7 +576,7 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
 
                       {COURTS.map((court) => {
                         const items = getCellMatches(block.id, court);
-                        const note = items.length > 0 ? block.courtNotes?.[court] : undefined;
+                        const note = getCourtNoteForDivision(block.id, court);
 
                         return (
                           <td
@@ -470,13 +584,13 @@ export const TimetableView: React.FC<TimetableViewProps> = ({
                             className="border-l border-slate-200 dark:border-white/10 p-3 space-y-2"
                           >
                             {note && (
-                              <div className="flex items-center gap-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 px-2.5 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                              <div className="flex items-center gap-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 px-2.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
                                 <Coffee className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                                 {note}
                               </div>
                             )}
 
-                            {items.length === 0 ? (
+                            {items.length === 0 && !note ? (
                               <div className="py-4 text-center text-sm text-slate-300 dark:text-slate-600">
                                 —
                               </div>

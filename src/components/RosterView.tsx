@@ -18,7 +18,7 @@ export const RosterView: React.FC<RosterViewProps> = ({
   const teamById = new Map(data.teams.map((t) => [t.id, t]));
   const divSlots = data.slots.filter((s) => s.division === division);
   const divTeams = data.teams.filter((t) => t.division === division);
-  const blockLabels = division === 'O' ? ['O1', 'O2'] : ['S1', 'S2', 'S3'];
+  const blockLabels = division === 'O' ? ['O1', 'O2', 'O3'] : ['S1', 'S2'];
 
   const slotByTeamId = new Map<string, string>();
   for (const s of divSlots) {

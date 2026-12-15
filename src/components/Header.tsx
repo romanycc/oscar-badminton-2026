@@ -41,7 +41,7 @@ export const Header: React.FC<HeaderProps> = ({
   isDark,
   onToggleTheme,
 }) => {
-  const endTime = formatClockTime(data.startTime, 155);
+  const endTime = formatClockTime(data.startTime, 170);
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-white/10 bg-white/95 dark:bg-[#0B0F17]/95 backdrop-blur-md">

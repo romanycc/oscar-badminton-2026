@@ -30,14 +30,6 @@ const THEME_STORAGE_KEY = 'oscar_badminton_2026_theme_v2';
 function buildDemoScenario(): TournamentData {
   const demo = createDefaultTournament();
   const sampleNamesO = [
-    '林志明 / 陳大華',
-    '張家豪 / 李佳穎',
-    '黃建國 / 吳佩珊',
-    '周柏翰 / 蔡宜君',
-    '鄭宇軒 / 許雅婷',
-    '劉冠廷 / 楊欣怡',
-  ];
-  const sampleNamesS = [
     '王俊傑 / 蘇冠宇',
     '謝明哲 / 賴思妤',
     '郭哲維 / 洪珮雯',
@@ -48,17 +40,27 @@ function buildDemoScenario(): TournamentData {
     '簡士軒 / 羅品妤',
     '葉承翰 / 詹佳樺',
   ];
+  const sampleNamesS = [
+    '林志明 / 陳大華',
+    '張家豪 / 李佳穎',
+    '黃建國 / 吳佩珊',
+    '周柏翰 / 蔡宜君',
+    '鄭宇軒 / 許雅婷',
+    '劉冠廷 / 楊欣怡',
+    '陳柏宇 / 林冠廷',
+    '吳冠宏 / 蔡佩蓉',
+  ];
 
   demo.teams = [
     ...sampleNamesO.map((name, i) => ({ id: `demo-o${i + 1}`, division: 'O' as const, name })),
     ...sampleNamesS.map((name, i) => ({ id: `demo-s${i + 1}`, division: 'S' as const, name })),
   ];
 
-  const oSlots = ['O1-A', 'O1-B', 'O1-C', 'O2-A', 'O2-B', 'O2-C'];
+  const oSlots = ['O1-A', 'O1-B', 'O1-C', 'O2-A', 'O2-B', 'O2-C', 'O3-A', 'O3-B', 'O3-C'];
   oSlots.forEach((slotId, idx) => {
     demo.slotAssignments[slotId] = `demo-o${idx + 1}`;
   });
-  const sSlots = ['S1-A', 'S1-B', 'S1-C', 'S2-A', 'S2-B', 'S2-C', 'S3-A', 'S3-B', 'S3-C'];
+  const sSlots = ['S1-A', 'S1-B', 'S1-C', 'S1-D', 'S2-A', 'S2-B', 'S2-C', 'S2-D'];
   sSlots.forEach((slotId, idx) => {
     demo.slotAssignments[slotId] = `demo-s${idx + 1}`;
   });
@@ -68,13 +70,18 @@ function buildDemoScenario(): TournamentData {
     if (m) m.scores = scores;
   };
 
-  setScore('O1-M1', [{ a: 21, b: 10 }]);
-  setScore('O1-M2', [{ a: 21, b: 18 }]);
-  setScore('O1-M3', [{ a: 21, b: 19 }]);
+  // O1, O2, O3 (single game 15pt)
+  setScore('O1-M1', [{ a: 15, b: 12 }]);
+  setScore('O1-M2', [{ a: 15, b: 10 }]);
+  setScore('O1-M3', [{ a: 15, b: 11 }]);
 
-  setScore('O2-M1', [{ a: 21, b: 14 }]);
-  setScore('O2-M2', [{ a: 21, b: 12 }]);
-  setScore('O2-M3', [{ a: 15, b: 21 }]);
+  setScore('O2-M1', [{ a: 15, b: 11 }]);
+  setScore('O2-M2', [{ a: 15, b: 8 }]);
+  setScore('O2-M3', [{ a: 15, b: 6 }]);
+
+  setScore('O3-M1', [{ a: 15, b: 9 }]);
+  setScore('O3-M2', [{ a: 13, b: 15 }]);
+  setScore('O3-M3', [{ a: 15, b: 12 }]);
 
   setScore('O-SF1', [
     { a: 15, b: 11 },
@@ -82,15 +89,20 @@ function buildDemoScenario(): TournamentData {
     { a: null, b: null },
   ]);
 
-  setScore('S1-M1', [{ a: 21, b: 16 }]);
-  setScore('S1-M2', [{ a: 21, b: 15 }]);
-  setScore('S1-M3', [{ a: 17, b: 21 }]);
-  setScore('S2-M1', [{ a: 21, b: 13 }]);
-  setScore('S2-M2', [{ a: 21, b: 18 }]);
-  setScore('S2-M3', [{ a: 14, b: 21 }]);
-  setScore('S3-M1', [{ a: 21, b: 12 }]);
-  setScore('S3-M2', [{ a: 19, b: 21 }]);
-  setScore('S3-M3', [{ a: 21, b: 19 }]);
+  // S1, S2 (4-team round-robin, 6 matches each, single game 15pt)
+  setScore('S1-M1', [{ a: 15, b: 10 }]);
+  setScore('S1-M2', [{ a: 15, b: 12 }]);
+  setScore('S1-M3', [{ a: 15, b: 11 }]);
+  setScore('S1-M4', [{ a: 15, b: 13 }]);
+  setScore('S1-M5', [{ a: 15, b: 9 }]);
+  setScore('S1-M6', [{ a: 15, b: 14 }]);
+
+  setScore('S2-M1', [{ a: 15, b: 11 }]);
+  setScore('S2-M2', [{ a: 15, b: 10 }]);
+  setScore('S2-M3', [{ a: 15, b: 12 }]);
+  setScore('S2-M4', [{ a: 12, b: 15 }]);
+  setScore('S2-M5', [{ a: 15, b: 8 }]);
+  setScore('S2-M6', [{ a: 11, b: 15 }]);
 
   return demo;
 }

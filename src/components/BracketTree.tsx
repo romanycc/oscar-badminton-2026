@@ -35,8 +35,8 @@ interface BracketTreeProps {
   onOpenPlayoffModal: (target: { poolId: string; tieKey: string; slotIds: string[] }) => void;
 }
 
-const O_BLOCKS = ['O1', 'O2'] as const;
-const S_BLOCKS = ['S1', 'S2', 'S3'] as const;
+const O_BLOCKS = ['O1', 'O2', 'O3'] as const;
+const S_BLOCKS = ['S1', 'S2'] as const;
 
 interface TreeConnectorGeometry {
   key: string;
@@ -47,18 +47,18 @@ interface TreeConnectorGeometry {
 }
 
 function getQualifyTargetLabel(poolId: string, rank: number): string | null {
-  if (poolId === 'O1') {
+  if (poolId === 'S1') {
     if (rank === 1) return '→ 四強 #1';
     if (rank === 2) return '→ 四強 #2';
   }
-  if (poolId === 'O2') {
+  if (poolId === 'S2') {
     if (rank === 1) return '→ 四強 #2';
     if (rank === 2) return '→ 四強 #1';
   }
-  if (poolId === 'S1' && rank === 1) return '直接晉級 → 四強 #1';
-  if (poolId === 'S2' && rank === 1) return '直接晉級 → 四強 #2';
-  if (poolId === 'S3' && rank === 1) return '直接晉級 → 四強 #2';
-  if (poolId === 'S_WILDCARD' && rank === 1) return '剩餘6組晉級 → 四強 #1';
+  if (poolId === 'O1' && rank === 1) return '直接晉級四強';
+  if (poolId === 'O2' && rank === 1) return '直接晉級四強';
+  if (poolId === 'O3' && rank === 1) return '直接晉級四強';
+  if (poolId === 'O_WILDCARD' && rank === 1) return '剩餘6組晉級四強';
   return null;
 }
 
@@ -391,14 +391,15 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
     );
   };
 
-  const wildcardWinnerSlotId =
-    resolved.standingsByPool['S_WILDCARD']?.isComplete &&
-      !resolved.standingsByPool['S_WILDCARD']?.rows[0]?.needsPlayoff
-      ? resolved.standingsByPool['S_WILDCARD']?.rows[0]?.slotId ?? null
+  const wildcardPool = resolved.standingsByPool['O_WILDCARD'];
+  const wildcardWinnerRow =
+    wildcardPool?.isComplete && !wildcardPool.rows[0]?.needsPlayoff
+      ? wildcardPool.rows[0] ?? null
       : null;
+  const wildcardWinnerSlotId = wildcardWinnerRow?.slotId ?? null;
 
-  const pairingPool = resolved.standingsByPool['S_PAIRING'];
-  const getSSeedTag = (slotId: string, isWildcard: boolean): string => {
+  const pairingPool = resolved.standingsByPool['O_PAIRING'];
+  const getOSeedTag = (slotId: string, isWildcard: boolean): string => {
     if (pairingPool?.isComplete) {
       const pairRow = pairingPool.rows.find((r) => r.slotId === slotId);
       if (pairRow) {
@@ -454,16 +455,16 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
         <div>
           {rowsToShow.map((row, idx) => {
             const isWildcardWinner =
-              pool.division === 'S' && wildcardWinnerSlotId === row.slotId;
-            const qualifies =
-              (row.rank <= qualifyCount && pool.completedMatches > 0) || isWildcardWinner;
+              pool.division === 'O' && wildcardWinnerSlotId === row.slotId;
+            const isDirectQualifier = row.rank <= qualifyCount && pool.completedMatches > 0;
+            const qualifies = isDirectQualifier || isWildcardWinner;
             const isSel = selectedSlotId === row.slotId;
             const targetTag =
-              pool.division === 'S'
+              pool.division === 'O'
                 ? qualifies
-                  ? getSSeedTag(row.slotId, isWildcardWinner)
+                  ? getOSeedTag(row.slotId, isWildcardWinner)
                   : null
-                : row.rank <= qualifyCount && pool.completedMatches > 0
+                : isDirectQualifier
                   ? getQualifyTargetLabel(pool.poolId, row.rank)
                   : null;
             const showCutoffAfter =
@@ -477,17 +478,21 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                   onClick={() => onSelectSlot(row.slotId)}
                   className={`px-3.5 py-3 border-b border-slate-100 dark:border-white/[0.06] last:border-b-0 cursor-pointer transition ${isSel
                     ? 'bg-sky-50 dark:bg-sky-500/15'
-                    : qualifies
-                      ? 'bg-slate-50/60 dark:bg-white/[0.03] hover:bg-slate-100/70 dark:hover:bg-white/[0.06]'
-                      : 'hover:bg-slate-50 dark:hover:bg-white/[0.03]'
+                    : isWildcardWinner
+                      ? 'bg-rose-50/60 dark:bg-rose-500/[0.08] hover:bg-rose-50 dark:hover:bg-rose-500/[0.12]'
+                      : qualifies
+                        ? 'bg-slate-50/60 dark:bg-white/[0.03] hover:bg-slate-100/70 dark:hover:bg-white/[0.06]'
+                        : 'hover:bg-slate-50 dark:hover:bg-white/[0.03]'
                     }`}
                 >
                   <div className="grid grid-cols-[40px_1fr_54px_46px_54px] items-center gap-1">
                     <div className="flex justify-center">
                       <span
-                        className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-black ${qualifies
-                          ? 'bg-emerald-500 text-white dark:text-slate-950 shadow-[0_0_10px_rgba(16,185,129,0.55)] ring-2 ring-emerald-400/40'
-                          : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400'
+                        className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-black ${isWildcardWinner
+                          ? 'bg-rose-500 text-white shadow-[0_0_12px_rgba(244,63,94,0.65)] ring-2 ring-rose-400/50'
+                          : isDirectQualifier
+                            ? 'bg-emerald-500 text-white dark:text-slate-950 shadow-[0_0_10px_rgba(16,185,129,0.55)] ring-2 ring-emerald-400/40'
+                            : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400'
                           }`}
                       >
                         {row.rank}
@@ -557,6 +562,11 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                         <span className="text-xs text-slate-500 dark:text-slate-400">
                           局差 {row.setDiff > 0 ? `+${row.setDiff}` : row.setDiff}
                         </span>
+                      )}
+                      {isWildcardWinner && wildcardWinnerRow && (
+                        <div className="w-full text-xs text-rose-700 dark:text-rose-300 leading-relaxed">
+                          外卡晉級理由：{wildcardWinnerRow.ruleBadge}（{wildcardWinnerRow.ruleDetail}）
+                        </div>
                       )}
                     </div>
                   )}
@@ -752,16 +762,24 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
     <div className="space-y-4">
       <div className="flex items-center justify-between h-6">
         <h3 className="text-sm font-extrabold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
-          STEP 1 · 小組積分賽
+          STEP 1 · 小組積分賽（15分）
         </h3>
         {isAdmin && <span className="text-xs text-slate-400 dark:text-slate-500">點擊場次輸入比分</span>}
       </div>
 
       {blockLabels.map((blockLabel) => {
         const blockSlots = divSlots.filter((s) => s.blockLabel === blockLabel);
-        const blockMatches = resolved.resolvedMatches.filter(
-          (rm) => rm.match.stage === 'group' && rm.match.groupLabel === blockLabel
+        const blockMatches = resolved.resolvedMatches
+          .filter((rm) => rm.match.stage === 'group' && rm.match.groupLabel === blockLabel)
+          .sort((a, b) => a.match.startOffsetMin - b.match.startOffsetMin);
+        const courts = Array.from(new Set(blockMatches.map((rm) => rm.match.court))).join('/');
+        const minStart = blockMatches[0]?.match.startOffsetMin ?? 0;
+        const maxEnd = blockMatches.reduce(
+          (mx, rm) => Math.max(mx, rm.match.startOffsetMin + rm.match.durationMin),
+          minStart
         );
+        const roundDesc =
+          blockSlots.length === 4 ? '四隊循環（6 局）' : '三隊循環（3 局）';
 
         return (
           <div
@@ -777,14 +795,14 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
           >
             <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.02]">
               <span className="text-base font-extrabold text-slate-900 dark:text-white">
-                {blockLabel} 三隊循環（3 局）
+                {blockLabel} {roundDesc}
               </span>
               <span className="text-xs font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                {blockMatches[0]
-                  ? `場地 ${blockMatches[0].match.court} · ${formatTimeRange(
+                {blockMatches.length > 0
+                  ? `場地 ${courts} · ${formatTimeRange(
                     data.startTime,
-                    blockMatches[0].match.startOffsetMin,
-                    blockLabel === 'S2' || blockLabel === 'S3' ? 40 : 30
+                    minStart,
+                    maxEnd - minStart
                   )}`
                   : ''}
               </span>
@@ -808,14 +826,52 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
 
       {division === 'O' ? (
         <div className="space-y-3 pt-1">
-          {renderClearStandings(resolved.standingsByPool['O1'], 2)}
-          {renderClearStandings(resolved.standingsByPool['O2'], 2)}
+          {wildcardPool?.isComplete && wildcardPool.rows[0]?.needsPlayoff && (() => {
+            const topPlayoff = wildcardPool.pendingPlayoffs.find((p) => p.rankRange[0] === 1);
+            if (!topPlayoff) return null;
+            return (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 px-4 py-3">
+                <div className="text-sm font-bold text-rose-800 dark:text-rose-200">
+                  O組剩餘 6 組擇優外卡平手，需進行 5 分制加賽決定晉級組別
+                </div>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenPlayoffModal(topPlayoff)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 dark:bg-rose-500 px-3 py-2 text-xs font-extrabold text-white hover:bg-rose-700 dark:hover:bg-rose-400"
+                  >
+                    <AlertTriangle className="h-4 w-4" />
+                    登錄外卡 5 分制加賽
+                  </button>
+                )}
+              </div>
+            );
+          })()}
+          {pairingPool?.isComplete && pairingPool.pendingPlayoffs.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 px-4 py-3">
+              <div className="text-sm font-bold text-rose-800 dark:text-rose-200">
+                其餘兩組第 1 名成績完全相同，需進行 5 分制加賽決定四強配對
+              </div>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => onOpenPlayoffModal(pairingPool.pendingPlayoffs[0])}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 dark:bg-rose-500 px-3 py-2 text-xs font-extrabold text-white hover:bg-rose-700 dark:hover:bg-rose-400"
+                >
+                  <AlertTriangle className="h-4 w-4" />
+                  登錄配對 5 分制加賽
+                </button>
+              )}
+            </div>
+          )}
+          {renderClearStandings(resolved.standingsByPool['O1'], 1, '▲ 以上第 1 名直接晉級四強')}
+          {renderClearStandings(resolved.standingsByPool['O2'], 1, '▲ 以上第 1 名直接晉級四強')}
+          {renderClearStandings(resolved.standingsByPool['O3'], 1, '▲ 以上第 1 名直接晉級四強')}
         </div>
       ) : (
         <div className="space-y-3 pt-1">
-          {renderClearStandings(resolved.standingsByPool['S1'], 1, '▲ 以上第 1 名直接晉級四強')}
-          {renderClearStandings(resolved.standingsByPool['S2'], 1, '▲ 以上第 1 名直接晉級四強')}
-          {renderClearStandings(resolved.standingsByPool['S3'], 1, '▲ 以上第 1 名直接晉級四強')}
+          {renderClearStandings(resolved.standingsByPool['S1'], 2)}
+          {renderClearStandings(resolved.standingsByPool['S2'], 2)}
         </div>
       )}
     </div>
@@ -860,8 +916,8 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
           </span>
           <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
             {division === 'O'
-              ? 'O1 / O2 小組循環 → 四強 → 冠軍賽'
-              : 'S1 / S2 / S3 各取第 1 ＋ 剩餘 6 組取 1 → 四強 → 冠軍賽'}
+              ? 'O1 / O2 / O3 各取第 1 ＋ 剩餘 6 組取 1 → 四強 → 冠軍賽'
+              : 'S1 / S2 四隊循環各取前 2 → 四強 → 冠軍賽'}
           </h2>
         </div>
 
@@ -911,7 +967,7 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                 <h3 className="text-sm font-extrabold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
                   STEP 2 · 四強賽 BO3（15分）
                 </h3>
-                {division === 'S' && (
+                {division === 'O' && (
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     同組迴避：雙晉級組第 1 vs 他組積分較低者・外卡 vs 他組積分較高者
                   </p>
@@ -923,7 +979,7 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
 
             <div className="space-y-4">
               <h3 className="text-sm font-extrabold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
-                STEP 3 · 冠亞軍賽（21分）
+                STEP 3 · 冠亞軍賽 BO3（15分）
               </h3>
               {renderKnockoutCard(finalMatch, 'final')}
             </div>
@@ -981,7 +1037,7 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
               <h3 className="text-sm font-extrabold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
                 STEP 2 · 四強賽 BO3（15分）
               </h3>
-              {division === 'S' && (
+              {division === 'O' && (
                 <span className="text-xs text-slate-500 dark:text-slate-400">
                   同組迴避配對
                 </span>
@@ -995,7 +1051,7 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
 
           <div className="relative z-10 space-y-4">
             <h3 className="text-sm font-extrabold tracking-wider text-slate-500 dark:text-slate-400 uppercase h-6 flex items-center">
-              STEP 3 · 冠亞軍賽（21分）
+              STEP 3 · 冠亞軍賽 BO3（15分）
             </h3>
             <div className="pt-[124px]">{renderKnockoutCard(finalMatch, 'final', finalRef)}</div>
           </div>

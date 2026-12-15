@@ -430,7 +430,7 @@ function resolveByPointDiffAndPlayoff(
 }
 
 /**
- * Computes complete standings and tie-breaker explanations for a pool ('O1', 'O2', 'S1', 'S2', 'S3', or 'S_WILDCARD').
+ * Computes complete standings and tie-breaker explanations for a pool ('O1', 'O2', 'O3', 'S1', 'S2', 'O_WILDCARD', or 'O_PAIRING').
  */
 export function computePoolStandings(params: {
   poolId: string;

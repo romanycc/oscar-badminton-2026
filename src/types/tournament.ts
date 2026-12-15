@@ -44,7 +44,7 @@ export interface MatchDefinition {
   id: string;
   division: Division;
   stage: StageType;
-  /** Sub-group or block label: e.g., 'O1', 'O2', 'S1', 'S2', 'S3', 'O-SF', 'S-SF', 'O-FINAL', 'S-FINAL' */
+  /** Sub-group or block label: e.g., 'O1', 'O2', 'O3', 'S1', 'S2', 'O組四強', 'S組四強', 'O組冠軍賽', 'S組冠軍賽' */
   groupLabel: string;
   /** Pool ID this group match contributes to: 'O1', 'O2', or 'S_ALL' */
   poolId?: string;
@@ -79,7 +79,7 @@ export interface PlayoffResult {
 export interface SlotDefinition {
   id: string; // e.g., 'O1-A'
   division: Division;
-  blockLabel: string; // 'O1' | 'O2' | 'S1' | 'S2' | 'S3'
+  blockLabel: string; // 'O1' | 'O2' | 'O3' | 'S1' | 'S2'
   poolId: string; // 'O1' | 'O2' | 'S_ALL'
   label: string; // e.g., 'O1-A'
 }

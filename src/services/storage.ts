@@ -2,7 +2,7 @@ import { TournamentData } from '../types/tournament';
 import { createDefaultTournament } from '../data/defaultTournament';
 import { normalizeTournamentData } from '../engine/bracketResolver';
 
-const DRAFT_STORAGE_KEY = 'oscar_badminton_2026_draft_v1';
+const DRAFT_STORAGE_KEY = 'oscar_badminton_2026_draft_v2';
 const GH_CONFIG_STORAGE_KEY = 'oscar_badminton_2026_gh_config_v1';
 
 export interface GitHubPublishConfig {

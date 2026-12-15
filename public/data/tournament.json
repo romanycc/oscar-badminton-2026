@@ -1,10 +1,10 @@
 {
-  "version": 1,
+  "version": 2,
   "title": "第二屆 OSCAR 羽球錦標賽 2026",
   "subtitle": "O組 / S組 互動賽程・即時積分判定・場地查詢",
   "date": "2026-12-30",
   "startTime": "14:00",
-  "updatedAt": "2026-11-30T13:47:24.210Z",
+  "updatedAt": "2026-12-15T01:40:04.443Z",
   "config": {
     "winPoints": 1,
     "lossPoints": 0,
@@ -131,6 +131,27 @@
       "label": "O2-C"
     },
     {
+      "id": "O3-A",
+      "division": "O",
+      "blockLabel": "O3",
+      "poolId": "O3",
+      "label": "O3-A"
+    },
+    {
+      "id": "O3-B",
+      "division": "O",
+      "blockLabel": "O3",
+      "poolId": "O3",
+      "label": "O3-B"
+    },
+    {
+      "id": "O3-C",
+      "division": "O",
+      "blockLabel": "O3",
+      "poolId": "O3",
+      "label": "O3-C"
+    },
+    {
       "id": "S1-A",
       "division": "S",
       "blockLabel": "S1",
@@ -150,6 +171,13 @@
       "blockLabel": "S1",
       "poolId": "S1",
       "label": "S1-C"
+    },
+    {
+      "id": "S1-D",
+      "division": "S",
+      "blockLabel": "S1",
+      "poolId": "S1",
+      "label": "S1-D"
     },
     {
       "id": "S2-A",
@@ -173,25 +201,11 @@
       "label": "S2-C"
     },
     {
-      "id": "S3-A",
+      "id": "S2-D",
       "division": "S",
-      "blockLabel": "S3",
-      "poolId": "S3",
-      "label": "S3-A"
-    },
-    {
-      "id": "S3-B",
-      "division": "S",
-      "blockLabel": "S3",
-      "poolId": "S3",
-      "label": "S3-B"
-    },
-    {
-      "id": "S3-C",
-      "division": "S",
-      "blockLabel": "S3",
-      "poolId": "S3",
-      "label": "S3-C"
+      "blockLabel": "S2",
+      "poolId": "S2",
+      "label": "S2-D"
     }
   ],
   "slotAssignments": {
@@ -201,66 +215,140 @@
     "O2-A": null,
     "O2-B": null,
     "O2-C": null,
+    "O3-A": null,
+    "O3-B": null,
+    "O3-C": null,
     "S1-A": null,
     "S1-B": null,
     "S1-C": null,
+    "S1-D": null,
     "S2-A": null,
     "S2-B": null,
     "S2-C": null,
-    "S3-A": null,
-    "S3-B": null,
-    "S3-C": null
+    "S2-D": null
   },
   "timetableBlocks": [
     {
-      "id": "B1",
-      "label": "小組賽第一階段 (30 min)",
+      "id": "T01",
+      "label": "小組賽第 1 輪 (10 min)",
       "startOffsetMin": 0,
-      "durationMin": 30
+      "durationMin": 10
     },
     {
-      "id": "B2",
-      "label": "小組賽第二階段 & O組四強 (40 min)",
+      "id": "T02",
+      "label": "小組賽第 2 輪 (10 min)",
+      "startOffsetMin": 10,
+      "durationMin": 10
+    },
+    {
+      "id": "T03",
+      "label": "小組賽第 3 輪 (10 min)",
+      "startOffsetMin": 20,
+      "durationMin": 10
+    },
+    {
+      "id": "T04",
+      "label": "小組賽第 4 輪 (10 min)",
       "startOffsetMin": 30,
-      "durationMin": 40,
-      "courtNotes": {
-        "B": "前 10 分鐘休息 (10-min break)"
-      }
+      "durationMin": 10
     },
     {
-      "id": "B3",
-      "label": "O組 & S組四強賽 (30 min)",
+      "id": "T05",
+      "label": "小組賽第 5 輪 (10 min)",
+      "startOffsetMin": 40,
+      "durationMin": 10
+    },
+    {
+      "id": "T06",
+      "label": "小組賽第 6 輪 (10 min)",
+      "startOffsetMin": 50,
+      "durationMin": 10
+    },
+    {
+      "id": "T07",
+      "label": "小組賽第 7 輪 (10 min)",
+      "startOffsetMin": 60,
+      "durationMin": 10
+    },
+    {
+      "id": "T08",
+      "label": "全場休息 Break (5 min)",
       "startOffsetMin": 70,
-      "durationMin": 30,
-      "courtNotes": {
-        "A": "前 10 分鐘休息 (10-min break)",
-        "D": "前 10 分鐘休息 (10-min break)"
-      }
-    },
-    {
-      "id": "B4",
-      "label": "全場休息 Break (10 min)",
-      "startOffsetMin": 100,
-      "durationMin": 10,
+      "durationMin": 5,
       "isBreak": true
     },
     {
-      "id": "B5",
-      "label": "冠軍賽 G1 (15 min)",
+      "id": "T09",
+      "label": "O組四強賽 G1 (10 min)",
+      "startOffsetMin": 75,
+      "durationMin": 10
+    },
+    {
+      "id": "T10",
+      "label": "O組四強賽 G2 (10 min)",
+      "startOffsetMin": 85,
+      "durationMin": 10
+    },
+    {
+      "id": "T11",
+      "label": "O組四強賽 G3 (if necessary) (10 min)",
+      "startOffsetMin": 95,
+      "durationMin": 10
+    },
+    {
+      "id": "T12",
+      "label": "S組四強賽 G1 / O組決賽前休息 (5 min)",
+      "startOffsetMin": 105,
+      "durationMin": 5,
+      "courtNotes": {
+        "A": "休息 Break (5 min)"
+      }
+    },
+    {
+      "id": "T13",
+      "label": "O組冠軍賽 G1 / S組四強賽 G2 (10 min)",
       "startOffsetMin": 110,
-      "durationMin": 15
+      "durationMin": 10
     },
     {
-      "id": "B6",
-      "label": "冠軍賽 G2 (15 min)",
-      "startOffsetMin": 125,
-      "durationMin": 15
+      "id": "T14",
+      "label": "O組冠軍賽 G2 / S組四強賽 G3 (10 min)",
+      "startOffsetMin": 120,
+      "durationMin": 10
     },
     {
-      "id": "B7",
-      "label": "冠軍賽 G3 (if necessary) (15 min)",
+      "id": "T15",
+      "label": "O組冠軍賽 G3 / S組決賽前休息 (10 min)",
+      "startOffsetMin": 130,
+      "durationMin": 10,
+      "courtNotes": {
+        "B": "休息 Break (10 min)"
+      }
+    },
+    {
+      "id": "T16",
+      "label": "S組冠軍賽 G1 (10 min)",
       "startOffsetMin": 140,
-      "durationMin": 15
+      "durationMin": 10
+    },
+    {
+      "id": "T17",
+      "label": "S組冠軍賽 G2 (10 min)",
+      "startOffsetMin": 150,
+      "durationMin": 10
+    },
+    {
+      "id": "T18",
+      "label": "S組冠軍賽 G3 (if necessary) (10 min)",
+      "startOffsetMin": 160,
+      "durationMin": 10
+    },
+    {
+      "id": "T19",
+      "label": "頒獎",
+      "startOffsetMin": 170,
+      "durationMin": 0,
+      "isBreak": true
     }
   ],
   "matches": [
@@ -272,10 +360,10 @@
       "poolId": "S1",
       "title": "S1 第 1 場",
       "court": "A",
-      "blockId": "B1",
+      "blockId": "T01",
       "startOffsetMin": 0,
       "durationMin": 10,
-      "targetPoints": 21,
+      "targetPoints": 15,
       "bestOf": 1,
       "sideA": {
         "type": "slot",
@@ -286,6 +374,66 @@
         "type": "slot",
         "slotId": "S1-B",
         "label": "S1-B"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "S2-M1",
+      "division": "S",
+      "stage": "group",
+      "groupLabel": "S2",
+      "poolId": "S2",
+      "title": "S2 第 1 場",
+      "court": "B",
+      "blockId": "T01",
+      "startOffsetMin": 0,
+      "durationMin": 10,
+      "targetPoints": 15,
+      "bestOf": 1,
+      "sideA": {
+        "type": "slot",
+        "slotId": "S2-A",
+        "label": "S2-A"
+      },
+      "sideB": {
+        "type": "slot",
+        "slotId": "S2-B",
+        "label": "S2-B"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "O1-M1",
+      "division": "O",
+      "stage": "group",
+      "groupLabel": "O1",
+      "poolId": "O1",
+      "title": "O1 第 1 場",
+      "court": "D",
+      "blockId": "T01",
+      "startOffsetMin": 0,
+      "durationMin": 10,
+      "targetPoints": 15,
+      "bestOf": 1,
+      "sideA": {
+        "type": "slot",
+        "slotId": "O1-A",
+        "label": "O1-A"
+      },
+      "sideB": {
+        "type": "slot",
+        "slotId": "O1-B",
+        "label": "O1-B"
       },
       "scores": [
         {
@@ -302,10 +450,460 @@
       "poolId": "S1",
       "title": "S1 第 2 場",
       "court": "A",
-      "blockId": "B1",
+      "blockId": "T02",
       "startOffsetMin": 10,
       "durationMin": 10,
-      "targetPoints": 21,
+      "targetPoints": 15,
+      "bestOf": 1,
+      "sideA": {
+        "type": "slot",
+        "slotId": "S1-C",
+        "label": "S1-C"
+      },
+      "sideB": {
+        "type": "slot",
+        "slotId": "S1-D",
+        "label": "S1-D"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "S2-M2",
+      "division": "S",
+      "stage": "group",
+      "groupLabel": "S2",
+      "poolId": "S2",
+      "title": "S2 第 2 場",
+      "court": "B",
+      "blockId": "T02",
+      "startOffsetMin": 10,
+      "durationMin": 10,
+      "targetPoints": 15,
+      "bestOf": 1,
+      "sideA": {
+        "type": "slot",
+        "slotId": "S2-C",
+        "label": "S2-C"
+      },
+      "sideB": {
+        "type": "slot",
+        "slotId": "S2-D",
+        "label": "S2-D"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "O2-M1",
+      "division": "O",
+      "stage": "group",
+      "groupLabel": "O2",
+      "poolId": "O2",
+      "title": "O2 第 1 場",
+      "court": "D",
+      "blockId": "T02",
+      "startOffsetMin": 10,
+      "durationMin": 10,
+      "targetPoints": 15,
+      "bestOf": 1,
+      "sideA": {
+        "type": "slot",
+        "slotId": "O2-A",
+        "label": "O2-A"
+      },
+      "sideB": {
+        "type": "slot",
+        "slotId": "O2-B",
+        "label": "O2-B"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "O1-M2",
+      "division": "O",
+      "stage": "group",
+      "groupLabel": "O1",
+      "poolId": "O1",
+      "title": "O1 第 2 場",
+      "court": "A",
+      "blockId": "T03",
+      "startOffsetMin": 20,
+      "durationMin": 10,
+      "targetPoints": 15,
+      "bestOf": 1,
+      "sideA": {
+        "type": "slot",
+        "slotId": "O1-A",
+        "label": "O1-A"
+      },
+      "sideB": {
+        "type": "slot",
+        "slotId": "O1-C",
+        "label": "O1-C"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "S2-M3",
+      "division": "S",
+      "stage": "group",
+      "groupLabel": "S2",
+      "poolId": "S2",
+      "title": "S2 第 3 場",
+      "court": "B",
+      "blockId": "T03",
+      "startOffsetMin": 20,
+      "durationMin": 10,
+      "targetPoints": 15,
+      "bestOf": 1,
+      "sideA": {
+        "type": "slot",
+        "slotId": "S2-A",
+        "label": "S2-A"
+      },
+      "sideB": {
+        "type": "slot",
+        "slotId": "S2-C",
+        "label": "S2-C"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "O3-M1",
+      "division": "O",
+      "stage": "group",
+      "groupLabel": "O3",
+      "poolId": "O3",
+      "title": "O3 第 1 場",
+      "court": "D",
+      "blockId": "T03",
+      "startOffsetMin": 20,
+      "durationMin": 10,
+      "targetPoints": 15,
+      "bestOf": 1,
+      "sideA": {
+        "type": "slot",
+        "slotId": "O3-A",
+        "label": "O3-A"
+      },
+      "sideB": {
+        "type": "slot",
+        "slotId": "O3-B",
+        "label": "O3-B"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "S1-M3",
+      "division": "S",
+      "stage": "group",
+      "groupLabel": "S1",
+      "poolId": "S1",
+      "title": "S1 第 3 場",
+      "court": "A",
+      "blockId": "T04",
+      "startOffsetMin": 30,
+      "durationMin": 10,
+      "targetPoints": 15,
+      "bestOf": 1,
+      "sideA": {
+        "type": "slot",
+        "slotId": "S1-A",
+        "label": "S1-A"
+      },
+      "sideB": {
+        "type": "slot",
+        "slotId": "S1-C",
+        "label": "S1-C"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "S2-M4",
+      "division": "S",
+      "stage": "group",
+      "groupLabel": "S2",
+      "poolId": "S2",
+      "title": "S2 第 4 場",
+      "court": "B",
+      "blockId": "T04",
+      "startOffsetMin": 30,
+      "durationMin": 10,
+      "targetPoints": 15,
+      "bestOf": 1,
+      "sideA": {
+        "type": "slot",
+        "slotId": "S2-B",
+        "label": "S2-B"
+      },
+      "sideB": {
+        "type": "slot",
+        "slotId": "S2-D",
+        "label": "S2-D"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "O2-M2",
+      "division": "O",
+      "stage": "group",
+      "groupLabel": "O2",
+      "poolId": "O2",
+      "title": "O2 第 2 場",
+      "court": "D",
+      "blockId": "T04",
+      "startOffsetMin": 30,
+      "durationMin": 10,
+      "targetPoints": 15,
+      "bestOf": 1,
+      "sideA": {
+        "type": "slot",
+        "slotId": "O2-A",
+        "label": "O2-A"
+      },
+      "sideB": {
+        "type": "slot",
+        "slotId": "O2-C",
+        "label": "O2-C"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "S1-M4",
+      "division": "S",
+      "stage": "group",
+      "groupLabel": "S1",
+      "poolId": "S1",
+      "title": "S1 第 4 場",
+      "court": "A",
+      "blockId": "T05",
+      "startOffsetMin": 40,
+      "durationMin": 10,
+      "targetPoints": 15,
+      "bestOf": 1,
+      "sideA": {
+        "type": "slot",
+        "slotId": "S1-B",
+        "label": "S1-B"
+      },
+      "sideB": {
+        "type": "slot",
+        "slotId": "S1-D",
+        "label": "S1-D"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "O1-M3",
+      "division": "O",
+      "stage": "group",
+      "groupLabel": "O1",
+      "poolId": "O1",
+      "title": "O1 第 3 場",
+      "court": "B",
+      "blockId": "T05",
+      "startOffsetMin": 40,
+      "durationMin": 10,
+      "targetPoints": 15,
+      "bestOf": 1,
+      "sideA": {
+        "type": "slot",
+        "slotId": "O1-B",
+        "label": "O1-B"
+      },
+      "sideB": {
+        "type": "slot",
+        "slotId": "O1-C",
+        "label": "O1-C"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "O3-M2",
+      "division": "O",
+      "stage": "group",
+      "groupLabel": "O3",
+      "poolId": "O3",
+      "title": "O3 第 2 場",
+      "court": "D",
+      "blockId": "T05",
+      "startOffsetMin": 40,
+      "durationMin": 10,
+      "targetPoints": 15,
+      "bestOf": 1,
+      "sideA": {
+        "type": "slot",
+        "slotId": "O3-A",
+        "label": "O3-A"
+      },
+      "sideB": {
+        "type": "slot",
+        "slotId": "O3-C",
+        "label": "O3-C"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "S1-M5",
+      "division": "S",
+      "stage": "group",
+      "groupLabel": "S1",
+      "poolId": "S1",
+      "title": "S1 第 5 場",
+      "court": "A",
+      "blockId": "T06",
+      "startOffsetMin": 50,
+      "durationMin": 10,
+      "targetPoints": 15,
+      "bestOf": 1,
+      "sideA": {
+        "type": "slot",
+        "slotId": "S1-A",
+        "label": "S1-A"
+      },
+      "sideB": {
+        "type": "slot",
+        "slotId": "S1-D",
+        "label": "S1-D"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "S2-M5",
+      "division": "S",
+      "stage": "group",
+      "groupLabel": "S2",
+      "poolId": "S2",
+      "title": "S2 第 5 場",
+      "court": "B",
+      "blockId": "T06",
+      "startOffsetMin": 50,
+      "durationMin": 10,
+      "targetPoints": 15,
+      "bestOf": 1,
+      "sideA": {
+        "type": "slot",
+        "slotId": "S2-A",
+        "label": "S2-A"
+      },
+      "sideB": {
+        "type": "slot",
+        "slotId": "S2-D",
+        "label": "S2-D"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "O2-M3",
+      "division": "O",
+      "stage": "group",
+      "groupLabel": "O2",
+      "poolId": "O2",
+      "title": "O2 第 3 場",
+      "court": "D",
+      "blockId": "T06",
+      "startOffsetMin": 50,
+      "durationMin": 10,
+      "targetPoints": 15,
+      "bestOf": 1,
+      "sideA": {
+        "type": "slot",
+        "slotId": "O2-B",
+        "label": "O2-B"
+      },
+      "sideB": {
+        "type": "slot",
+        "slotId": "O2-C",
+        "label": "O2-C"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "S1-M6",
+      "division": "S",
+      "stage": "group",
+      "groupLabel": "S1",
+      "poolId": "S1",
+      "title": "S1 第 6 場",
+      "court": "A",
+      "blockId": "T07",
+      "startOffsetMin": 60,
+      "durationMin": 10,
+      "targetPoints": 15,
       "bestOf": 1,
       "sideA": {
         "type": "slot",
@@ -325,257 +923,17 @@
       ]
     },
     {
-      "id": "S1-M3",
-      "division": "S",
-      "stage": "group",
-      "groupLabel": "S1",
-      "poolId": "S1",
-      "title": "S1 第 3 場",
-      "court": "A",
-      "blockId": "B1",
-      "startOffsetMin": 20,
-      "durationMin": 10,
-      "targetPoints": 21,
-      "bestOf": 1,
-      "sideA": {
-        "type": "slot",
-        "slotId": "S1-C",
-        "label": "S1-C"
-      },
-      "sideB": {
-        "type": "slot",
-        "slotId": "S1-A",
-        "label": "S1-A"
-      },
-      "scores": [
-        {
-          "a": null,
-          "b": null
-        }
-      ]
-    },
-    {
-      "id": "O1-M1",
-      "division": "O",
-      "stage": "group",
-      "groupLabel": "O1",
-      "poolId": "O1",
-      "title": "O1 第 1 場",
-      "court": "B",
-      "blockId": "B1",
-      "startOffsetMin": 0,
-      "durationMin": 10,
-      "targetPoints": 21,
-      "bestOf": 1,
-      "sideA": {
-        "type": "slot",
-        "slotId": "O1-A",
-        "label": "O1-A"
-      },
-      "sideB": {
-        "type": "slot",
-        "slotId": "O1-B",
-        "label": "O1-B"
-      },
-      "scores": [
-        {
-          "a": null,
-          "b": null
-        }
-      ]
-    },
-    {
-      "id": "O1-M2",
-      "division": "O",
-      "stage": "group",
-      "groupLabel": "O1",
-      "poolId": "O1",
-      "title": "O1 第 2 場",
-      "court": "B",
-      "blockId": "B1",
-      "startOffsetMin": 10,
-      "durationMin": 10,
-      "targetPoints": 21,
-      "bestOf": 1,
-      "sideA": {
-        "type": "slot",
-        "slotId": "O1-B",
-        "label": "O1-B"
-      },
-      "sideB": {
-        "type": "slot",
-        "slotId": "O1-C",
-        "label": "O1-C"
-      },
-      "scores": [
-        {
-          "a": null,
-          "b": null
-        }
-      ]
-    },
-    {
-      "id": "O1-M3",
-      "division": "O",
-      "stage": "group",
-      "groupLabel": "O1",
-      "poolId": "O1",
-      "title": "O1 第 3 場",
-      "court": "B",
-      "blockId": "B1",
-      "startOffsetMin": 20,
-      "durationMin": 10,
-      "targetPoints": 21,
-      "bestOf": 1,
-      "sideA": {
-        "type": "slot",
-        "slotId": "O1-C",
-        "label": "O1-C"
-      },
-      "sideB": {
-        "type": "slot",
-        "slotId": "O1-A",
-        "label": "O1-A"
-      },
-      "scores": [
-        {
-          "a": null,
-          "b": null
-        }
-      ]
-    },
-    {
-      "id": "O2-M1",
-      "division": "O",
-      "stage": "group",
-      "groupLabel": "O2",
-      "poolId": "O2",
-      "title": "O2 第 1 場",
-      "court": "D",
-      "blockId": "B1",
-      "startOffsetMin": 0,
-      "durationMin": 10,
-      "targetPoints": 21,
-      "bestOf": 1,
-      "sideA": {
-        "type": "slot",
-        "slotId": "O2-A",
-        "label": "O2-A"
-      },
-      "sideB": {
-        "type": "slot",
-        "slotId": "O2-B",
-        "label": "O2-B"
-      },
-      "scores": [
-        {
-          "a": null,
-          "b": null
-        }
-      ]
-    },
-    {
-      "id": "O2-M2",
-      "division": "O",
-      "stage": "group",
-      "groupLabel": "O2",
-      "poolId": "O2",
-      "title": "O2 第 2 場",
-      "court": "D",
-      "blockId": "B1",
-      "startOffsetMin": 10,
-      "durationMin": 10,
-      "targetPoints": 21,
-      "bestOf": 1,
-      "sideA": {
-        "type": "slot",
-        "slotId": "O2-B",
-        "label": "O2-B"
-      },
-      "sideB": {
-        "type": "slot",
-        "slotId": "O2-C",
-        "label": "O2-C"
-      },
-      "scores": [
-        {
-          "a": null,
-          "b": null
-        }
-      ]
-    },
-    {
-      "id": "O2-M3",
-      "division": "O",
-      "stage": "group",
-      "groupLabel": "O2",
-      "poolId": "O2",
-      "title": "O2 第 3 場",
-      "court": "D",
-      "blockId": "B1",
-      "startOffsetMin": 20,
-      "durationMin": 10,
-      "targetPoints": 21,
-      "bestOf": 1,
-      "sideA": {
-        "type": "slot",
-        "slotId": "O2-C",
-        "label": "O2-C"
-      },
-      "sideB": {
-        "type": "slot",
-        "slotId": "O2-A",
-        "label": "O2-A"
-      },
-      "scores": [
-        {
-          "a": null,
-          "b": null
-        }
-      ]
-    },
-    {
-      "id": "S2-M1",
+      "id": "S2-M6",
       "division": "S",
       "stage": "group",
       "groupLabel": "S2",
       "poolId": "S2",
-      "title": "S2 第 1 場",
-      "court": "A",
-      "blockId": "B2",
-      "startOffsetMin": 30,
-      "durationMin": 13,
-      "targetPoints": 21,
-      "bestOf": 1,
-      "sideA": {
-        "type": "slot",
-        "slotId": "S2-A",
-        "label": "S2-A"
-      },
-      "sideB": {
-        "type": "slot",
-        "slotId": "S2-B",
-        "label": "S2-B"
-      },
-      "scores": [
-        {
-          "a": null,
-          "b": null
-        }
-      ]
-    },
-    {
-      "id": "S2-M2",
-      "division": "S",
-      "stage": "group",
-      "groupLabel": "S2",
-      "poolId": "S2",
-      "title": "S2 第 2 場",
-      "court": "A",
-      "blockId": "B2",
-      "startOffsetMin": 43,
-      "durationMin": 13,
-      "targetPoints": 21,
+      "title": "S2 第 6 場",
+      "court": "B",
+      "blockId": "T07",
+      "startOffsetMin": 60,
+      "durationMin": 10,
+      "targetPoints": 15,
       "bestOf": 1,
       "sideA": {
         "type": "slot",
@@ -595,27 +953,27 @@
       ]
     },
     {
-      "id": "S2-M3",
-      "division": "S",
+      "id": "O3-M3",
+      "division": "O",
       "stage": "group",
-      "groupLabel": "S2",
-      "poolId": "S2",
-      "title": "S2 第 3 場",
-      "court": "A",
-      "blockId": "B2",
-      "startOffsetMin": 56,
-      "durationMin": 14,
-      "targetPoints": 21,
+      "groupLabel": "O3",
+      "poolId": "O3",
+      "title": "O3 第 3 場",
+      "court": "D",
+      "blockId": "T07",
+      "startOffsetMin": 60,
+      "durationMin": 10,
+      "targetPoints": 15,
       "bestOf": 1,
       "sideA": {
         "type": "slot",
-        "slotId": "S2-C",
-        "label": "S2-C"
+        "slotId": "O3-B",
+        "label": "O3-B"
       },
       "sideB": {
         "type": "slot",
-        "slotId": "S2-A",
-        "label": "S2-A"
+        "slotId": "O3-C",
+        "label": "O3-C"
       },
       "scores": [
         {
@@ -630,150 +988,21 @@
       "stage": "semifinal",
       "groupLabel": "O組四強",
       "title": "O組四強賽 #1 (BO3・15分)",
-      "court": "B",
-      "blockId": "B2",
-      "startOffsetMin": 40,
+      "court": "A",
+      "blockId": "T09",
+      "startOffsetMin": 75,
       "durationMin": 30,
       "targetPoints": 15,
       "bestOf": 3,
       "sideA": {
         "type": "standing",
-        "poolId": "O1",
-        "rank": 1,
-        "label": "O1 #1"
-      },
-      "sideB": {
-        "type": "standing",
-        "poolId": "O2",
-        "rank": 2,
-        "label": "O2 #2"
-      },
-      "scores": [
-        {
-          "a": null,
-          "b": null
-        },
-        {
-          "a": null,
-          "b": null
-        },
-        {
-          "a": null,
-          "b": null
-        }
-      ]
-    },
-    {
-      "id": "S3-M1",
-      "division": "S",
-      "stage": "group",
-      "groupLabel": "S3",
-      "poolId": "S3",
-      "title": "S3 第 1 場",
-      "court": "D",
-      "blockId": "B2",
-      "startOffsetMin": 30,
-      "durationMin": 13,
-      "targetPoints": 21,
-      "bestOf": 1,
-      "sideA": {
-        "type": "slot",
-        "slotId": "S3-A",
-        "label": "S3-A"
-      },
-      "sideB": {
-        "type": "slot",
-        "slotId": "S3-B",
-        "label": "S3-B"
-      },
-      "scores": [
-        {
-          "a": null,
-          "b": null
-        }
-      ]
-    },
-    {
-      "id": "S3-M2",
-      "division": "S",
-      "stage": "group",
-      "groupLabel": "S3",
-      "poolId": "S3",
-      "title": "S3 第 2 場",
-      "court": "D",
-      "blockId": "B2",
-      "startOffsetMin": 43,
-      "durationMin": 13,
-      "targetPoints": 21,
-      "bestOf": 1,
-      "sideA": {
-        "type": "slot",
-        "slotId": "S3-B",
-        "label": "S3-B"
-      },
-      "sideB": {
-        "type": "slot",
-        "slotId": "S3-C",
-        "label": "S3-C"
-      },
-      "scores": [
-        {
-          "a": null,
-          "b": null
-        }
-      ]
-    },
-    {
-      "id": "S3-M3",
-      "division": "S",
-      "stage": "group",
-      "groupLabel": "S3",
-      "poolId": "S3",
-      "title": "S3 第 3 場",
-      "court": "D",
-      "blockId": "B2",
-      "startOffsetMin": 56,
-      "durationMin": 14,
-      "targetPoints": 21,
-      "bestOf": 1,
-      "sideA": {
-        "type": "slot",
-        "slotId": "S3-C",
-        "label": "S3-C"
-      },
-      "sideB": {
-        "type": "slot",
-        "slotId": "S3-A",
-        "label": "S3-A"
-      },
-      "scores": [
-        {
-          "a": null,
-          "b": null
-        }
-      ]
-    },
-    {
-      "id": "S-SF1",
-      "division": "S",
-      "stage": "semifinal",
-      "groupLabel": "S組四強",
-      "title": "S組四強賽 #1 (BO3・15分)",
-      "court": "A",
-      "blockId": "B3",
-      "startOffsetMin": 80,
-      "durationMin": 20,
-      "targetPoints": 15,
-      "bestOf": 3,
-      "sideA": {
-        "type": "standing",
-        "poolId": "S_PAIRING",
+        "poolId": "O_PAIRING",
         "rank": 1,
         "label": "雙晉級組第 1"
       },
       "sideB": {
         "type": "standing",
-        "poolId": "S_PAIRING",
+        "poolId": "O_PAIRING",
         "rank": 2,
         "label": "他組積分較低者"
       },
@@ -799,22 +1028,61 @@
       "groupLabel": "O組四強",
       "title": "O組四強賽 #2 (BO3・15分)",
       "court": "B",
-      "blockId": "B3",
-      "startOffsetMin": 70,
+      "blockId": "T09",
+      "startOffsetMin": 75,
       "durationMin": 30,
       "targetPoints": 15,
       "bestOf": 3,
       "sideA": {
         "type": "standing",
-        "poolId": "O2",
-        "rank": 1,
-        "label": "O2 #1"
+        "poolId": "O_PAIRING",
+        "rank": 3,
+        "label": "雙晉級組外卡"
       },
       "sideB": {
         "type": "standing",
-        "poolId": "O1",
+        "poolId": "O_PAIRING",
+        "rank": 4,
+        "label": "他組積分較高者"
+      },
+      "scores": [
+        {
+          "a": null,
+          "b": null
+        },
+        {
+          "a": null,
+          "b": null
+        },
+        {
+          "a": null,
+          "b": null
+        }
+      ]
+    },
+    {
+      "id": "S-SF1",
+      "division": "S",
+      "stage": "semifinal",
+      "groupLabel": "S組四強",
+      "title": "S組四強賽 #1 (BO3・15分)",
+      "court": "B",
+      "blockId": "T12",
+      "startOffsetMin": 105,
+      "durationMin": 25,
+      "targetPoints": 15,
+      "bestOf": 3,
+      "sideA": {
+        "type": "standing",
+        "poolId": "S1",
+        "rank": 1,
+        "label": "S1 #1"
+      },
+      "sideB": {
+        "type": "standing",
+        "poolId": "S2",
         "rank": 2,
-        "label": "O1 #2"
+        "label": "S2 #2"
       },
       "scores": [
         {
@@ -838,22 +1106,22 @@
       "groupLabel": "S組四強",
       "title": "S組四強賽 #2 (BO3・15分)",
       "court": "D",
-      "blockId": "B3",
-      "startOffsetMin": 80,
-      "durationMin": 20,
+      "blockId": "T12",
+      "startOffsetMin": 105,
+      "durationMin": 25,
       "targetPoints": 15,
       "bestOf": 3,
       "sideA": {
         "type": "standing",
-        "poolId": "S_PAIRING",
-        "rank": 3,
-        "label": "雙晉級組外卡"
+        "poolId": "S2",
+        "rank": 1,
+        "label": "S2 #1"
       },
       "sideB": {
         "type": "standing",
-        "poolId": "S_PAIRING",
-        "rank": 4,
-        "label": "他組積分較高者"
+        "poolId": "S1",
+        "rank": 2,
+        "label": "S1 #2"
       },
       "scores": [
         {
@@ -875,12 +1143,12 @@
       "division": "O",
       "stage": "final",
       "groupLabel": "O組冠軍賽",
-      "title": "O組冠軍賽 (BO3・21分)",
+      "title": "O組冠軍賽 (BO3・15分)",
       "court": "A",
-      "blockId": "B5",
+      "blockId": "T13",
       "startOffsetMin": 110,
-      "durationMin": 45,
-      "targetPoints": 21,
+      "durationMin": 30,
+      "targetPoints": 15,
       "bestOf": 3,
       "sideA": {
         "type": "match_winner",
@@ -912,12 +1180,12 @@
       "division": "S",
       "stage": "final",
       "groupLabel": "S組冠軍賽",
-      "title": "S組冠軍賽 (BO3・21分)",
+      "title": "S組冠軍賽 (BO3・15分)",
       "court": "B",
-      "blockId": "B5",
-      "startOffsetMin": 110,
-      "durationMin": 45,
-      "targetPoints": 21,
+      "blockId": "T16",
+      "startOffsetMin": 140,
+      "durationMin": 30,
+      "targetPoints": 15,
       "bestOf": 3,
       "sideA": {
         "type": "match_winner",
