@@ -62,7 +62,8 @@ npm test                  # 執行全部 50 項 Vitest 單元測試
 # 純白底 A4 列印圖檔匯出（讀取 public/data/tournament.json，輸出至 exports/）
 npm run export:brackets   # 匯出 O 組 / S 組橫向 A4 賽程圖（PDF + PNG）
 npm run export:timetable  # 匯出全場時間總表直向 A4（PDF + PNG）
-npm run export:all        # 一次匯出全部賽程圖與時間總表
+npm run export:courts     # 匯出各場地（A / B / D）專屬直向 A4 賽程表＋右下角抽籤代號表
+npm run export:all        # 一次匯出全部賽程圖、時間總表與各場地賽程表
 ```
 
 > 匯出腳本需本機安裝 Google Chrome 或 Chromium（macOS 預設自動偵測 `/Applications/Google Chrome.app`，亦可透過環境變數 `CHROME_PATH` 指定路徑）。
@@ -74,12 +75,14 @@ npm run export:all        # 一次匯出全部賽程圖與時間總表
 ```text
 ├── public/data/tournament.json   # 線上賽程與名單資料（v2 schema）
 ├── scripts/
-│   ├── export-brackets.mjs       # O 組 / S 組橫向 A4 賽程圖匯出腳本
-│   └── export-timetable.mjs      # 全場時間總表直向 A4 匯出腳本
-├── exports/                      # 最新匯出的 PDF / PNG 檔案
+│   ├── export-brackets.mjs         # O 組 / S 組橫向 A4 賽程圖匯出腳本
+│   ├── export-timetable.mjs        # 全場時間總表直向 A4 匯出腳本
+│   └── export-court-timetables.mjs # 各場地（A / B / D）賽程表＋抽籤代號對照表匯出腳本
+├── exports/                        # 最新匯出的 PDF / PNG 檔案
 │   ├── O組賽程圖_A4橫向.{pdf,png}
 │   ├── S組賽程圖_A4橫向.{pdf,png}
-│   └── 時間總表_A4.{pdf,png}
+│   ├── 時間總表_A4.{pdf,png}
+│   └── 場地{A,B,D}賽程表_A4.{pdf,png}
 └── src/
     ├── data/defaultTournament.ts # v2 預設賽程、槽位與 19 時段定義
     ├── engine/

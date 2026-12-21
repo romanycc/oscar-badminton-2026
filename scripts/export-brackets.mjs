@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
  * Export white-background Landscape A4 (297mm x 210mm) bracket sheets (PDF + PNG)
- * for O-group and S-group, without standings tables.
+ * for O-group and S-group, without standings tables or podium column.
+ * Leaves generous blank space on the left, shifts STEP 1-3 right, and maximizes
+ * STEP 1 vertical row height and typography.
  *
  * Usage:
  *   npm run export:brackets
@@ -67,13 +69,53 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-const TROPHY_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`;
-const AWARD_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`;
+const TROPHY_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`;
 
 function getSlotTeamName(slotId) {
   const tid = data.slotAssignments?.[slotId];
   if (!tid) return null;
   return teamById.get(tid)?.name ?? null;
+}
+
+function orderGroupMatchesForExport(matches, blockLabel) {
+  const desiredPairs =
+    matches.length === 6
+      ? [
+          ['A', 'B'],
+          ['B', 'C'],
+          ['C', 'D'],
+          ['D', 'A'],
+          ['A', 'C'],
+          ['B', 'D'],
+        ]
+      : [
+          ['A', 'B'],
+          ['B', 'C'],
+          ['C', 'A'],
+        ];
+
+  const remaining = [...matches];
+  const ordered = [];
+
+  for (const [leftKey, rightKey] of desiredPairs) {
+    const leftId = `${blockLabel}-${leftKey}`;
+    const rightId = `${blockLabel}-${rightKey}`;
+    const idx = remaining.findIndex((m) => {
+      const a = m.sideA.slotId;
+      const b = m.sideB.slotId;
+      return (a === leftId && b === rightId) || (a === rightId && b === leftId);
+    });
+    if (idx >= 0) {
+      const [m] = remaining.splice(idx, 1);
+      const swapped = m.sideA.slotId === rightId && m.sideB.slotId === leftId;
+      ordered.push({ match: m, swapped });
+    }
+  }
+
+  for (const m of remaining) {
+    ordered.push({ match: m, swapped: false });
+  }
+  return ordered;
 }
 
 function renderGroupCard(blockLabel, isCompact6) {
@@ -93,15 +135,20 @@ function renderGroupCard(blockLabel, isCompact6) {
       : '';
   const roundLabel = matches.length === 6 ? '四隊循環（6 局）' : '三隊循環（3 局）';
   const showPerRowCourt = new Set(matches.map((m) => m.court)).size > 1;
+  const displayMatches = orderGroupMatchesForExport(matches, blockLabel);
 
-  const rowsHtml = matches
-    .map((m) => {
-      const slotA = m.sideA.slotId || m.sideA.label;
-      const slotB = m.sideB.slotId || m.sideB.label;
-      const nameA = m.sideA.slotId ? getSlotTeamName(m.sideA.slotId) : null;
-      const nameB = m.sideB.slotId ? getSlotTeamName(m.sideB.slotId) : null;
+  const rowsHtml = displayMatches
+    .map(({ match: m, swapped }) => {
+      const leftSide = swapped ? m.sideB : m.sideA;
+      const rightSide = swapped ? m.sideA : m.sideB;
+      const slotA = leftSide.slotId || leftSide.label;
+      const slotB = rightSide.slotId || rightSide.label;
+      const nameA = leftSide.slotId ? getSlotTeamName(leftSide.slotId) : null;
+      const nameB = rightSide.slotId ? getSlotTeamName(rightSide.slotId) : null;
       const s = m.scores?.[0];
       const hasScore = s && typeof s.a === 'number' && typeof s.b === 'number';
+      const scoreLeft = swapped ? s?.b : s?.a;
+      const scoreRight = swapped ? s?.a : s?.b;
       const rowSub = showPerRowCourt
         ? `<span class="row-court-tag">場地${m.court}</span>`
         : '';
@@ -121,7 +168,7 @@ function renderGroupCard(blockLabel, isCompact6) {
             ${rowSub}
           </div>
           <div class="group-score ${hasScore ? 'has-score' : 'blank-score'}">
-            ${hasScore ? `${s.a} : ${s.b}` : `<span class="score-colon">:</span>`}
+            ${hasScore ? `${scoreLeft} : ${scoreRight}` : `<span class="score-colon">:</span>`}
           </div>
         </div>
       `;
@@ -236,7 +283,7 @@ function buildHtml(division) {
     width: 297mm;
     height: 210mm;
     background: #ffffff;
-    padding: 10mm 12mm 8.5mm 12mm;
+    padding: 7mm 8mm 6mm 8mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -247,36 +294,37 @@ function buildHtml(division) {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    padding-bottom: 4mm;
+    padding-bottom: 3mm;
     border-bottom: 1.5px solid #e2e8f0;
+    flex-shrink: 0;
   }
   .header-left {
     display: flex;
     flex-direction: column;
-    gap: 1.8mm;
+    gap: 1.2mm;
   }
   .title-row {
     display: flex;
     align-items: center;
-    gap: 3mm;
+    gap: 2.6mm;
   }
   .div-badge {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 1.2mm 3.4mm;
-    border-radius: 2.4mm;
+    padding: 1mm 3mm;
+    border-radius: 2.2mm;
     background: ${badgeBg};
     border: 1px solid ${badgeBorder};
     color: ${badgeText};
-    font-size: 13pt;
+    font-size: 12pt;
     font-weight: 900;
     letter-spacing: 0.04em;
     line-height: 1.1;
   }
   .main-title {
     margin: 0;
-    font-size: 16.5pt;
+    font-size: 15.5pt;
     font-weight: 900;
     letter-spacing: 0.01em;
     color: #0f172a;
@@ -284,7 +332,7 @@ function buildHtml(division) {
   }
   .subtitle {
     margin: 0;
-    font-size: 10.2pt;
+    font-size: 9.5pt;
     font-weight: 700;
     color: #475569;
   }
@@ -292,35 +340,35 @@ function buildHtml(division) {
     text-align: right;
     display: flex;
     flex-direction: column;
-    gap: 1.2mm;
+    gap: 0.9mm;
   }
   .event-date {
-    font-size: 10.5pt;
+    font-size: 10pt;
     font-weight: 800;
     color: #1e293b;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
   .event-meta {
-    font-size: 8.8pt;
+    font-size: 8.4pt;
     font-weight: 600;
     color: #64748b;
   }
 
-  /* Bracket Stage */
+  /* Bracket Stage: pushed right, leaving generous blank white space on the left */
   .bracket-wrap {
     flex: 1;
+    min-height: 0;
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 4mm 0 3mm 0;
+    justify-content: flex-end;
+    padding: 3mm 0 2.5mm 0;
   }
   .bracket-grid {
     position: relative;
-    width: 100%;
+    width: 222mm;
     height: 100%;
     display: grid;
-    grid-template-columns: 1.16fr 1.04fr 0.96fr 0.72fr;
-    column-gap: 9mm;
+    grid-template-columns: 82mm 64mm 62mm;
+    column-gap: 7mm;
     align-items: stretch;
   }
   .connector-svg {
@@ -336,48 +384,53 @@ function buildHtml(division) {
     z-index: 2;
     display: flex;
     flex-direction: column;
+    min-height: 0;
   }
   .col-heading {
-    height: 6mm;
+    height: 5.5mm;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 2mm;
-    margin-bottom: 2.5mm;
+    gap: 1.5mm;
+    margin-bottom: 2mm;
     flex-shrink: 0;
   }
   .col-title {
     margin: 0;
     font-size: 9.2pt;
     font-weight: 800;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.02em;
     color: #475569;
     white-space: nowrap;
   }
   .col-subnote {
-    font-size: 7.8pt;
+    font-size: 7.6pt;
     font-weight: 700;
     color: #64748b;
     background: #f1f5f9;
     border: 1px solid #e2e8f0;
     border-radius: 1.4mm;
-    padding: 0.4mm 1.6mm;
+    padding: 0.35mm 1.5mm;
     white-space: nowrap;
   }
   .col-body {
     flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
+  /* STEP 1 stretches full height so every card & match row gets maximum vertical height */
   .col-body.groups-o {
-    gap: 4.5mm;
+    justify-content: space-between;
+    gap: 3.5mm;
   }
   .col-body.groups-s {
-    gap: 4.5mm;
+    justify-content: space-between;
+    gap: 4mm;
   }
   .col-body.semis {
-    gap: 10mm;
+    gap: 12mm;
   }
 
   /* Cards */
@@ -387,6 +440,12 @@ function buildHtml(division) {
     border-radius: 3.4mm;
     overflow: hidden;
   }
+  .group-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
   .card-header {
     display: flex;
     align-items: center;
@@ -395,42 +454,45 @@ function buildHtml(division) {
     padding: 2mm 3.4mm;
     background: #f8fafc;
     border-bottom: 1px solid #e2e8f0;
+    flex-shrink: 0;
   }
   .compact-6 .card-header {
-    padding: 1.6mm 3.2mm;
+    padding: 1.8mm 3.4mm;
   }
   .card-title {
-    font-size: 10pt;
-    font-weight: 800;
+    font-size: 11pt;
+    font-weight: 900;
     color: #0f172a;
     white-space: nowrap;
   }
   .compact-6 .card-title {
-    font-size: 9.5pt;
+    font-size: 10.5pt;
   }
   .card-meta {
-    font-size: 8pt;
+    font-size: 7.8pt;
     font-weight: 600;
     color: #64748b;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     white-space: nowrap;
   }
 
-  /* Group Match Rows */
+  /* Group Match Rows: stretched vertically with large readable typography */
   .group-rows {
+    flex: 1;
     display: flex;
     flex-direction: column;
   }
   .group-row {
+    flex: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 2mm;
-    padding: 2.5mm 3.4mm;
+    gap: 2.2mm;
+    padding: 1.6mm 3.4mm;
     border-bottom: 1px solid #f1f5f9;
   }
   .compact-6 .group-row {
-    padding: 1.45mm 3.2mm;
+    padding: 1.1mm 3.4mm;
   }
   .group-row:last-child {
     border-bottom: none;
@@ -438,7 +500,7 @@ function buildHtml(division) {
   .group-matchup {
     display: flex;
     align-items: center;
-    gap: 1.8mm;
+    gap: 2mm;
     min-width: 0;
     flex: 1;
   }
@@ -449,29 +511,30 @@ function buildHtml(division) {
     min-width: 0;
   }
   .slot-pill {
-    font-size: 9pt;
-    font-weight: 800;
-    color: #1e293b;
+    font-size: 12.5pt;
+    font-weight: 900;
+    color: #0f172a;
     background: #f1f5f9;
-    border: 1px solid #e2e8f0;
-    border-radius: 1.5mm;
-    padding: 0.4mm 1.8mm;
+    border: 1px solid #cbd5e1;
+    border-radius: 1.8mm;
+    padding: 0.7mm 2.3mm;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     white-space: nowrap;
+    line-height: 1.1;
   }
   .compact-6 .slot-pill {
-    font-size: 8.5pt;
-    padding: 0.3mm 1.6mm;
+    font-size: 11.5pt;
+    padding: 0.55mm 2.1mm;
   }
   .row-court-tag {
-    font-size: 7.5pt;
+    font-size: 8.8pt;
     font-weight: 700;
     color: #64748b;
-    margin-left: 1mm;
+    margin-left: 0.8mm;
     white-space: nowrap;
   }
   .team-name {
-    font-size: 8.8pt;
+    font-size: 9.5pt;
     font-weight: 700;
     color: #0f172a;
     white-space: nowrap;
@@ -479,28 +542,32 @@ function buildHtml(division) {
     text-overflow: ellipsis;
   }
   .vs-sep {
-    font-size: 8.2pt;
-    font-weight: 700;
+    font-size: 10pt;
+    font-weight: 800;
     color: #94a3b8;
   }
+  .compact-6 .vs-sep {
+    font-size: 9.5pt;
+  }
   .group-score {
-    width: 18mm;
-    height: 6.2mm;
-    border-radius: 1.6mm;
-    border: 1px solid #cbd5e1;
+    width: 19.5mm;
+    height: 8.6mm;
+    border-radius: 1.8mm;
+    border: 1.2px solid #cbd5e1;
     background: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 9pt;
+    font-size: 10.5pt;
     font-weight: 800;
     color: #0f172a;
     flex-shrink: 0;
   }
   .compact-6 .group-score {
-    height: 5.4mm;
-    width: 17mm;
+    height: 7.4mm;
+    width: 18.5mm;
+    font-size: 10pt;
   }
   .score-colon {
     color: #cbd5e1;
@@ -509,7 +576,7 @@ function buildHtml(division) {
 
   /* Knockout Cards */
   .ko-card {
-    padding: 3.4mm 3.6mm 3.6mm 3.6mm;
+    padding: 3.2mm 3.2mm 3.4mm 3.2mm;
   }
   .final-card {
     border: 1.6px solid #f59e0b;
@@ -519,19 +586,19 @@ function buildHtml(division) {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 2mm;
-    margin-bottom: 3mm;
+    gap: 1.5mm;
+    margin-bottom: 2.8mm;
   }
   .ko-title-wrap {
     display: flex;
     align-items: center;
-    gap: 1.5mm;
+    gap: 1.4mm;
     min-width: 0;
   }
   .icon-amber {
     display: inline-flex;
-    width: 4.2mm;
-    height: 4.2mm;
+    width: 4mm;
+    height: 4mm;
     color: #d97706;
     flex-shrink: 0;
   }
@@ -540,7 +607,7 @@ function buildHtml(division) {
     height: 100%;
   }
   .ko-title {
-    font-size: 10.5pt;
+    font-size: 10pt;
     font-weight: 900;
     color: #0f172a;
     white-space: nowrap;
@@ -555,41 +622,41 @@ function buildHtml(division) {
     align-items: center;
     justify-content: space-between;
     gap: 2mm;
-    padding: 2.3mm 2.8mm;
-    border-radius: 2.4mm;
+    padding: 2.2mm 2.6mm;
+    border-radius: 2.2mm;
     border: 1px solid #cbd5e1;
     background: #f8fafc;
     min-height: 11mm;
   }
   .ko-side-label {
-    font-size: 10pt;
+    font-size: 9.8pt;
     font-weight: 800;
     color: #1e293b;
     line-height: 1.25;
   }
   .ko-sets-box {
-    width: 8.5mm;
-    height: 8.5mm;
-    border-radius: 2mm;
+    width: 8.2mm;
+    height: 8.2mm;
+    border-radius: 1.8mm;
     border: 1px solid #cbd5e1;
     background: #ffffff;
     flex-shrink: 0;
   }
   .games-grid {
-    margin-top: 2.8mm;
+    margin-top: 2.6mm;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 1.8mm;
+    gap: 1.6mm;
   }
   .game-box {
-    border-radius: 2mm;
+    border-radius: 1.8mm;
     border: 1px solid #e2e8f0;
     background: #f8fafc;
-    padding: 1.3mm 1.5mm;
+    padding: 1.2mm 1.2mm;
     text-align: center;
   }
   .game-label {
-    font-size: 7.5pt;
+    font-size: 7.4pt;
     font-weight: 700;
     color: #64748b;
   }
@@ -606,76 +673,18 @@ function buildHtml(division) {
     border-bottom: none;
   }
 
-  /* Podium */
-  .podium-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 4.5mm;
-  }
-  .podium-card {
-    border-radius: 3.4mm;
-    padding: 4.5mm 3.5mm 5mm 3.5mm;
-    text-align: center;
-    background: #ffffff;
-  }
-  .podium-champ {
-    border: 1.6px solid #f59e0b;
-    background: #fffbeb;
-  }
-  .podium-runner {
-    border: 1.3px solid #cbd5e1;
-    background: #ffffff;
-  }
-  .podium-icon {
-    width: 7mm;
-    height: 7mm;
-    margin: 0 auto 1.8mm auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .podium-champ .podium-icon {
-    color: #d97706;
-  }
-  .podium-runner .podium-icon {
-    color: #64748b;
-  }
-  .podium-icon svg {
-    width: 100%;
-    height: 100%;
-  }
-  .podium-label {
-    font-size: 9.5pt;
-    font-weight: 800;
-    white-space: nowrap;
-  }
-  .podium-champ .podium-label {
-    color: #b45309;
-  }
-  .podium-runner .podium-label {
-    color: #475569;
-  }
-  .podium-write-line {
-    margin: 5.5mm auto 0 auto;
-    width: 82%;
-    border-bottom: 1.3px solid #94a3b8;
-    height: 4mm;
-  }
-  .podium-champ .podium-write-line {
-    border-bottom-color: #d97706;
-  }
-
   /* Footer */
   .footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 4mm;
-    padding-top: 2.8mm;
+    padding-top: 2.2mm;
     border-top: 1px solid #e2e8f0;
-    font-size: 8pt;
+    font-size: 7.8pt;
     font-weight: 600;
     color: #64748b;
+    flex-shrink: 0;
   }
   .footer-right {
     white-space: nowrap;
@@ -704,7 +713,7 @@ function buildHtml(division) {
       <div class="bracket-grid" id="bracket-grid">
         <svg class="connector-svg" id="connector-svg"></svg>
 
-        <!-- Column 1: Group Stage -->
+        <!-- Column 1: Group Stage (expanded vertically + large typography) -->
         <div class="col">
           <div class="col-heading">
             <h2 class="col-title">STEP 1 · 小組積分賽（15分）</h2>
@@ -733,27 +742,6 @@ function buildHtml(division) {
           </div>
           <div class="col-body">
             ${renderKnockoutCard(finalId, 'final', 'final')}
-          </div>
-        </div>
-
-        <!-- Column 4: Podium -->
-        <div class="col">
-          <div class="col-heading">
-            <h2 class="col-title">最終名次</h2>
-          </div>
-          <div class="col-body">
-            <div class="podium-stack" data-node="podium">
-              <div class="podium-card podium-champ">
-                <div class="podium-icon">${TROPHY_SVG}</div>
-                <div class="podium-label">${division}組 冠軍</div>
-                <div class="podium-write-line"></div>
-              </div>
-              <div class="podium-card podium-runner">
-                <div class="podium-icon">${AWARD_SVG}</div>
-                <div class="podium-label">${division}組 亞軍</div>
-                <div class="podium-write-line"></div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -787,12 +775,9 @@ function buildHtml(division) {
       const sf1 = rel('[data-node="sf1"]');
       const sf2 = rel('[data-node="sf2"]');
       const fin = rel('[data-node="final"]');
-      const pod = rel('[data-node="podium"]');
 
       const lineStroke = '#94a3b8';
-      const accentStroke = '#f59e0b';
       const dotFill = '#64748b';
-      const accentDotFill = '#d97706';
 
       const paths = [];
       const dots = [];
@@ -832,18 +817,6 @@ function buildHtml(division) {
         dots.push({ x: endX, y: fin.midY });
       }
 
-      if (fin && pod) {
-        const startX = fin.right;
-        const endX = pod.left;
-        const midX = Math.round((startX + endX) / 2);
-        paths.push({
-          d: 'M ' + startX + ' ' + fin.midY + ' H ' + midX + ' V ' + pod.midY + ' H ' + endX,
-          accent: true,
-        });
-        dots.push({ x: startX, y: fin.midY, accent: true });
-        dots.push({ x: endX, y: pod.midY, accent: true });
-      }
-
       const w = Math.round(cRect.width);
       const h = Math.round(cRect.height);
       svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
@@ -855,8 +828,8 @@ function buildHtml(division) {
         const el = document.createElementNS(NS, 'path');
         el.setAttribute('d', p.d);
         el.setAttribute('fill', 'none');
-        el.setAttribute('stroke', p.accent ? accentStroke : lineStroke);
-        el.setAttribute('stroke-width', p.accent ? '2.4' : '1.9');
+        el.setAttribute('stroke', lineStroke);
+        el.setAttribute('stroke-width', '1.9');
         el.setAttribute('stroke-linecap', 'round');
         el.setAttribute('stroke-linejoin', 'round');
         svg.appendChild(el);
@@ -866,7 +839,7 @@ function buildHtml(division) {
         el.setAttribute('cx', String(pt.x));
         el.setAttribute('cy', String(pt.y));
         el.setAttribute('r', '3.2');
-        el.setAttribute('fill', pt.accent ? accentDotFill : dotFill);
+        el.setAttribute('fill', dotFill);
         svg.appendChild(el);
       }
     })();
