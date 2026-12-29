@@ -4,7 +4,7 @@
   "subtitle": "O組 / S組 互動賽程・即時積分判定・場地查詢",
   "date": "2026-12-30",
   "startTime": "14:00",
-  "updatedAt": "2026-12-18T15:14:32.275Z",
+  "updatedAt": "2026-12-29T14:05:07.580Z",
   "config": {
     "winPoints": 1,
     "lossPoints": 0,
@@ -52,11 +52,6 @@
       "name": "林念慈/張匯育"
     },
     {
-      "id": "team-o-1797606382036-8",
-      "division": "O",
-      "name": "毛宥鈞/洪軾凱"
-    },
-    {
       "id": "team-s-1797606477602-0",
       "division": "S",
       "name": "林穎志/賴均"
@@ -95,6 +90,11 @@
       "id": "team-s-1797606477602-7",
       "division": "S",
       "name": "劉冠言/林淑娟"
+    },
+    {
+      "id": "team-o-1798553099124-tq3p",
+      "division": "O",
+      "name": "毛宥鈞/王若綺"
     }
   ],
   "slots": [
